@@ -1,4 +1,4 @@
-# RoadWatch AI
+# RoadWatch
 
 使用现成 YOLO 道路损坏模型检测图片和视频，输出带检测框的截图。当前是本地运行的原型，尚未完成去重和正式准确率评估。
 
@@ -7,8 +7,8 @@
 需要先安装 Git 和 Python，并获得此仓库的访问权限。
 
 ```bash
-git clone https://gitlab.cse.unsw.edu.au/z5596481/roadwatch-ai.git
-cd roadwatch-ai
+git clone https://gitlab.cse.unsw.edu.au/z5596481/roadwatch.git
+cd roadwatch
 ```
 
 ## 2. 安装环境（Windows）
@@ -59,7 +59,35 @@ https://huggingface.co/SreekarAditya/yolo-rdd2022-benchmark/tree/main/yolo-rdd20
 - alligator_crack：龟裂
 - pothole：坑洞
 
-## 5. 检测视频
+## 5. Compare both models on labelled images
+
+If you have manually labelled photos, place them in `test_images` and create an annotation template:
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_images.py --init-manifest
+```
+
+In `test_images/labels.csv`, fill in `scene` and `labels`. Separate multiple labels with semicolons; use one or more of the four categories above. Enter `normal` only when none of the four target categories is present. The optional `source` column records provenance. A blank label is not treated as normal.
+
+If you do not have your own photos, sample 48 images from a [four-class mirror](https://huggingface.co/datasets/dronefreak/RDD2022) of the [RDD2022 dataset](https://figshare.com/articles/dataset/RDD2022_-_The_multi-national_Road_Damage_Dataset_released_through_CRDDC_2022/21431547):
+
+```powershell
+.\.venv\Scripts\python.exe sample_rdd2022.py
+```
+
+The script will not overwrite an existing `labels.csv`. The mirror's labelled `test` split was created by re-splitting original training images; it is not RDD2022's official unlabelled test set. In this mirror, `normal` means **no annotation for the four retained categories**, not a verified undamaged road. Some sampled images visibly show cracks, patches, or other damage, so review labels before drawing conclusions. The model training data may also overlap with these images.
+
+With both weights available, run:
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_images.py --model yolov8s_seed0_best.pt --model yolo12s_seed0_best.pt --save-images
+```
+
+The default confidence threshold is 0.25 (`--conf`) and the input size is 640 (`--imgsz`). Results go to `outputs/evaluation/`: `predictions.csv` lists truth, predictions, and TP/TN/FP/FN for each image; `metrics.csv` contains overall, per-class, and per-scene metrics; `summary.json` records parameters and complete metrics. `--save-images` adds annotated images. Scoring checks **image-level class presence**, not box location or IoU. An image can be a binary true positive while its predicted damage class is wrong. Precision is TP/(TP+FP), and recall is TP/(TP+FN); an undefined ratio is recorded as `null`.
+
+The exploratory results and limitations are documented in [EVALUATION.md](EVALUATION.md).
+
+## 6. 检测视频
 
 把视频放在项目根目录，例如 `test.mp4`：
 

@@ -10,3 +10,5 @@ __pycache__/
 *.mov
 outputs/
 test_images/
+Ultralytics/
+work/
