@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+.tmppip/
+.env
+.env.*
+*.pt
+*.mp4
+*.avi
+*.mov
+outputs/
+test_images/
