@@ -6,8 +6,8 @@ from pathlib import Path
 from ultralytics import YOLO
 
 MODEL_PATH = sys.argv[1] if len(sys.argv) > 1 else "yolov8s_seed0_best.pt"
-IMAGE_DIR = Path("test_images")
-OUT_DIR = Path("outputs") / Path(MODEL_PATH).stem
+IMAGE_DIR = Path("australia_test")
+OUT_DIR = Path("outputs_1280_iou03") / Path(MODEL_PATH).stem
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 model = YOLO(MODEL_PATH)
@@ -29,9 +29,11 @@ for img in images:
     print(f"\n{'-' * 50}\n{img.name}")
 
     # 不限制 classes，检测所有类别。
-    result = model(str(img), conf=0.25, verbose=False)[0]
-    result.save(filename=str(OUT_DIR / f"{img.name}_detected.jpg"))
+    result = model(
+        str(img), conf=0.25, imgsz=1280, iou=0.3, verbose=False
+    )[0]    
 
+    result.save(filename=str(OUT_DIR / f"{img.name}_detected.jpg"))
     counts = Counter()
 
     for box in result.boxes:
