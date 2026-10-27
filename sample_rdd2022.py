@@ -1,7 +1,6 @@
-"""Download a small, labelled RDD2022 sample from its public four-class mirror."""
+"""Sample RDD2022 mirror images and label them from official VOC XML."""
 
 import argparse
-import csv
 import json
 import random
 import time
@@ -13,6 +12,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from evaluate_images import CLASSES
+from correct_rdd2022_labels import AUDIT_FIELDS, FIELDS, correction_rows, write_csv
+from rdd2022_official import OfficialAnnotations
 
 
 DATASET = "dronefreak/RDD2022"
@@ -146,8 +147,9 @@ def main():
         parser.error("--workers must be between 1 and 16")
     output_dir = args.output_dir.resolve()
     manifest = output_dir / "labels.csv"
-    if manifest.exists():
-        parser.error(f"Refusing to overwrite existing annotations: {manifest}")
+    audit_path = output_dir / "official_annotations.csv"
+    if manifest.exists() or audit_path.exists():
+        parser.error(f"Refusing to overwrite existing annotations: {manifest} or {audit_path}")
 
     print("Loading RDD2022 test-split labels...", flush=True)
     rows = collect_metadata(args.workers)
@@ -161,18 +163,18 @@ def main():
             if index % 10 == 0 or index == len(futures):
                 print(f"  {index}/{len(futures)}", flush=True)
 
-    with manifest.open("w", newline="", encoding="utf-8-sig") as stream:
-        writer = csv.DictWriter(stream, fieldnames=["image", "scene", "source", "labels"])
-        writer.writeheader()
-        for item in selected:
-            writer.writerow({
-                "image": item["filename"], "scene": item["country"],
-                "source": f"RDD2022 four-class mirror ({SPLIT} split)",
-                "labels": ";".join(sorted(item["labels"])) or "normal",
-            })
+    mirror_rows = [{
+        "image": item["filename"], "scene": item["country"],
+        "source": f"RDD2022 four-class mirror ({SPLIT} split)",
+        "labels": ";".join(sorted(item["labels"])) or "normal",
+    } for item in selected]
+    print("Checking labels against official VOC XML...", flush=True)
+    corrected, audit_rows = correction_rows(mirror_rows, OfficialAnnotations())
+    write_csv(audit_path, AUDIT_FIELDS, audit_rows)
+    write_csv(manifest, FIELDS, corrected)
     print(f"Manifest: {manifest}")
     print(f"Countries: {dict(sorted(Counter(item['country'] for item in selected).items()))}")
-    print(f"No target labels: {sum(not item['labels'] for item in selected)}")
+    print(f"No target labels: {sum(row['labels'] == 'normal' for row in corrected)}")
 
 
 if __name__ == "__main__":
