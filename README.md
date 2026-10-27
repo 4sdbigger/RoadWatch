@@ -109,7 +109,7 @@ If manually collected images are unavailable, the project provides a script to s
 - [RDD2022 Dataset – Figshare](https://figshare.com/articles/dataset/RDD2022_-_The_multi-national_Road_Damage_Dataset_released_through_CRDDC_2022/21431547)
 - [RDD2022 Dataset Mirror – Hugging Face](https://huggingface.co/datasets/dronefreak/RDD2022)
 
-The script does not overwrite an existing `labels.csv`.
+The sampler checks each selected image against the official VOC XML, writes corrected labels to `test_images/labels.csv`, and preserves the original classes and boxes in `test_images/official_annotations.csv`. It does not overwrite an existing manifest or audit file. To correct an older mirror-labelled sample instead, run `python correct_rdd2022_labels.py --apply` after backing up its manifest.
 
 **Important limitations:**
 
@@ -165,13 +165,23 @@ Recall    = TP / (TP + FN)
 F1-score  = 2 × Precision × Recall / (Precision + Recall)
 ```
 
-The evaluation is based on **image-level class presence**, not bounding-box location or Intersection over Union (IoU).
+The metrics above are based on **image-level class presence**, not bounding-box location or Intersection over Union (IoU).
 
 As a result, an image may count as a binary true positive even if the predicted road damage category is incorrect.
 
 Undefined metric values are represented as `null`.
 
 Additional experimental findings and limitations are documented in [EVALUATION.md](EVALUATION.md).
+
+### 5.5 Check Bounding Boxes
+
+After generating `outputs/evaluation/predictions.csv` and `test_images/official_annotations.csv`, run:
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_boxes.py
+```
+
+This matches predictions one-to-one with official boxes of the same class at IoU >= 0.5. It writes `box_summary.json` and `box_details.csv` to `outputs/evaluation/`. This fixed-threshold check is not COCO mAP or an independent test estimate. The 48-image comparison and preliminary visual-review notes are in [EVALUATION.md](EVALUATION.md); dataset and model attribution is in [DATA_SOURCES.md](DATA_SOURCES.md). Model weights, test images, and generated outputs stay local and are not committed to G02.
 
 ## 6. Video Detection
 
@@ -220,7 +230,7 @@ Current limitations include:
 
 - Detection results may contain false positives or missed road damage.
 - The same damage may be detected multiple times across different video frames.
-- Evaluation currently uses image-level labels rather than bounding-box IoU matching.
+- Image-level scores and a fixed-threshold box-IoU check are exploratory; standard mAP and an independent, manually reviewed test set are still needed.
 - Some evaluation images may overlap with model training data.
 - Detection performance may vary depending on lighting, road conditions, camera angle, and image quality.
 
