@@ -1,10 +1,6 @@
 """Run: python detect_video.py test.mp4
-Uses the existing ultralytics environment and local RDD2022 weights.
-Tracks every frame with BoT-SORT. --interval controls debug screenshots only.
-events/ keeps one best screenshot per track; detections.json includes track counts.
-Track IDs are estimates, not guaranteed unique physical road defects.
-Try --no-fuse-score to match by geometry without the confidence-score penalty.
-frame_tracks.jsonl records tracker output for every frame, including empty frames.
+Tracks every frame with BoT-SORT; --interval sets the screenshot interval.
+events/ stores the best screenshot per track. Counts may include duplicate defects.
 --relink-window START:END optionally merges fragmented tracks within a verified
 fixed-camera shot. deduplicated_events/ has one screenshot per confirmed event.
 """
@@ -37,7 +33,7 @@ def sample_frames(cap, cv2, interval):
 
 
 def update_event(events, track_id, detection):
-    """Count an ID once, retaining its highest-confidence observation."""
+    """Update a track and keep its highest-confidence detection."""
     event = events.get(track_id)
     better = event is None or detection['confidence'] > event['best']['confidence']
     if event is None:
@@ -72,11 +68,10 @@ def box_iou(a, b):
 
 
 def relink_events(events, windows, max_gap=1.0, min_iou=0.7):
-    """Conservative offline association inside explicitly selected static shots.
+    """Join track fragments within the given static-camera windows.
 
-    ponytail: image coordinates only; moving-camera footage needs motion-aware
-    association. Never enable a window spanning camera movement or a scene cut.
-    Original tracks remain unchanged. Ambiguous matches are left separate.
+    Boxes are compared in image coordinates, so windows must exclude camera
+    movement and scene cuts. Ambiguous matches stay separate.
     """
     tracks = sorted(events.values(), key=lambda e: (e['first_seen_seconds'], e['track_id']))
     candidates = []
@@ -84,15 +79,14 @@ def relink_events(events, windows, max_gap=1.0, min_iou=0.7):
         for b in tracks:
             gap = b['first_seen_seconds'] - a['last_seen_seconds']
             if not 0 < gap <= max_gap:
-                continue  # Whole observed lifetimes must not overlap.
+                continue  # Tracks must not overlap in time.
             if not any(start <= a['first_seen_seconds'] and b['last_seen_seconds'] <= end
                        for start, end in windows):
                 continue
-            # Do not associate tracks whose endpoint categories are unstable.
+            # The category must agree across both tracks.
             if len({e[k]['category'] for e in (a, b) for k in ('first', 'last', 'best')}) != 1:
                 continue
-            # Within a static shot, the best observation avoids a distorted
-            # last box caused by partial occlusion immediately before loss.
+            # A track's last box may be distorted by occlusion.
             score = box_iou(a['best']['bbox_xyxy'], b['best']['bbox_xyxy'])
             if score >= min_iou:
                 candidates.append((a['track_id'], b['track_id'], gap, score))
@@ -228,7 +222,7 @@ def main():
     from ultralytics import YOLO
     from ultralytics.utils.checks import check_yaml
 
-    # Use this installation's complete config to preserve version-specific fields.
+    # Tracker fields vary between Ultralytics versions.
     with open(check_yaml('botsort.yaml'), encoding='utf-8') as stream:
         tracker_config = yaml.safe_load(stream)
     if args.no_fuse_score:
@@ -292,7 +286,7 @@ def main():
                 frame_detections.append(detection)
                 if sampled:
                     report['detections'].append(detection)
-                # Unassigned detections must not be treated as one shared target.
+                # A missing ID is not a shared track.
                 if track_id is None:
                     continue
                 event, better = update_event(events, track_id, detection)

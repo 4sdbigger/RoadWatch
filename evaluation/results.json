@@ -1,0 +1,611 @@
+{
+  "run": {
+    "run_id": "20261030T065937751738Z",
+    "started_at_utc": "2026-10-30T06:59:37.751738+00:00",
+    "evaluation_date": "2026-10-30",
+    "settings": {
+      "confidence": 0.25,
+      "image_size": 640,
+      "nms_iou": 0.7,
+      "box_iou": 0.5,
+      "max_det": 300,
+      "device": "cpu",
+      "precision": "fp32",
+      "augment": false
+    },
+    "dataset": {
+      "sample_id": "rdd2022-48-seed20260928",
+      "selection_seed": 20260928,
+      "selection_origin": "Original 2026-09-28 predictions.csv; fixed image identities, not a new random sample",
+      "dataset": "dronefreak/RDD2022",
+      "revision": "72b01f94c2e5bfe430861afd73995f2d412b8855",
+      "split": "test",
+      "official_article_version": 1,
+      "official_archive_file_id": 38030910,
+      "official_archive_size": 13264172619,
+      "official_archive_md5": "b62bd51d2ffcfaa76c60f234f0cc2bb3",
+      "official_annotations_sha256": "1811a25ed3fac2eb6f9e728da3ee3bd66709d7ddbe346575dea9c4c6fb017e3c",
+      "changed_labels": 17
+    },
+    "inputs": {
+      "selection_sha256": "8b2bd4c40db6796ee69bf807afca4977a4f5a176f04633e0c579ea8c91b5c0eb",
+      "manifest_sha256": "42b03f9c8b76f5845a654e92fde926ae805b4de87822026a924f723a01968b0c",
+      "annotations_sha256": "1811a25ed3fac2eb6f9e728da3ee3bd66709d7ddbe346575dea9c4c6fb017e3c"
+    },
+    "models": [
+      {
+        "name": "yolov8s_seed0_best.pt",
+        "sha256": "565aae6915e34e4f7f4c44dac0bdcf9fff21b83c4adc74cc97ca09cc31882ce8"
+      },
+      {
+        "name": "yolo12s_seed0_best.pt",
+        "sha256": "138d3c738d53fdb9dd53297607bc612a4835c0554d3c1acb3f272d9987ee3cb3"
+      }
+    ],
+    "environment": {
+      "python": "3.12.9",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "packages": {
+        "ultralytics": "8.4.163",
+        "torch": "2.14.0+cpu",
+        "torchvision": "0.29.0+cpu",
+        "numpy": "2.5.2",
+        "opencv-python": "5.0.0.93",
+        "Pillow": "12.3.0",
+        "PyYAML": "6.0.3",
+        "scipy": "1.18.1",
+        "matplotlib": "3.11.2",
+        "polars": "1.44.2",
+        "ultralytics-thop": "2.1.6",
+        "tzdata": "2026.5"
+      }
+    },
+    "source_sha256": {
+      "prepare_evaluation.py": "774ed847e0185150e82f0a4eaec1273e1ed571d86d1d30ab9b8eb8aec3408e9f",
+      "run_evaluation.py": "87b7f989f3841eb3efc01100ae9e0856633fc4c883ca4b0f0aef94b1e2ec255f",
+      "evaluate_images.py": "3388e8ecdf008cef86f31184f3a5f89cd00cb9687b4a76217503fa7f76ff380f",
+      "evaluate_boxes.py": "ba37850422a2318e17878858302a9cbfc956ffebfb62f82157c6d34cda399328",
+      "evaluate_map.py": "81433bdf331d5bebdf80ae06bcae699150af32c3c09f24e93f0ce6050096c163",
+      "evaluation_report.py": "f21de1ffe71aafb5904d7e32ad3083b4c3691970cd2d01728dd78e94c4317e59",
+      "rdd2022_official.py": "0f95df40420cb0c28553f321944d7e3e271dc1141445a0efff8d2963dab3ed00",
+      "correct_rdd2022_labels.py": "1c476c4fe84d21b241497a14a1465b23b925cf8a374928868dc1707b6e12f906",
+      "sample_rdd2022.py": "0133fa60bb36e5805413bd8416deb456a69d9c8d383a536c987ce76d0231b46b",
+      "evaluation/REVIEW_NOTES.md": "95b40baea46b3221557d377799bf3e23c38f31bb807ae21501f42855dae66396",
+      "requirements-evaluation.txt": "2c7e01a9f3474b28d1710da23387914a99bc2fdb67ea2b707fe06aeb703c1328"
+    },
+    "completed_at_utc": "2026-10-30T07:01:21.918648+00:00"
+  },
+  "artifacts_sha256": {
+    "predictions.csv": "0f6e35c0a329abe1db45b75d8d5a9e347ea259267b486a59dfeea89c73243880",
+    "metrics.csv": "d457526ed30090b03a2aeb9791df74639f1747954050546422cb0bbc588f699b",
+    "summary.json": "8cf86b7532dc61616f2557d59cd8bf2af3cf5abf153ccd61f79c27fcf13ca3e1",
+    "box_details.csv": "8b5f532f64f834ee6acf10a9022fc3e989b724e94dd8377f750d560e4a732a8b",
+    "box_summary.json": "f1f838a435fc43cfd4f3375abb2de217192008ff8f6ab9187117ae0a3a541633",
+    "map_summary.json": "90e3f3966128c55e1525b740e094f285e12567fcb62662a6cba9b7d1f6f22433"
+  },
+  "image_level": {
+    "unit": "image-level presence of each class; box location is not scored",
+    "confidence_threshold": 0.25,
+    "image_size": 640,
+    "models": [
+      {
+        "model": "yolov8s_seed0_best",
+        "images": 48,
+        "normal_images": 15,
+        "damaged_images": 33,
+        "binary": {
+          "TP": 30,
+          "TN": 14,
+          "FP": 1,
+          "FN": 3,
+          "precision": 0.967741935483871,
+          "recall": 0.9090909090909091,
+          "f1": 0.9374999999999999,
+          "accuracy": 0.9166666666666666
+        },
+        "by_class": {
+          "longitudinal_crack": {
+            "TP": 14,
+            "TN": 33,
+            "FP": 0,
+            "FN": 1,
+            "precision": 1.0,
+            "recall": 0.9333333333333333,
+            "f1": 0.9655172413793104,
+            "accuracy": 0.9791666666666666
+          },
+          "transverse_crack": {
+            "TP": 8,
+            "TN": 36,
+            "FP": 0,
+            "FN": 4,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "accuracy": 0.9166666666666666
+          },
+          "alligator_crack": {
+            "TP": 9,
+            "TN": 35,
+            "FP": 2,
+            "FN": 2,
+            "precision": 0.8181818181818182,
+            "recall": 0.8181818181818182,
+            "f1": 0.8181818181818182,
+            "accuracy": 0.9166666666666666
+          },
+          "pothole": {
+            "TP": 12,
+            "TN": 34,
+            "FP": 0,
+            "FN": 2,
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "f1": 0.923076923076923,
+            "accuracy": 0.9583333333333334
+          }
+        },
+        "by_scene": {
+          "China_Drone": {
+            "TP": 5,
+            "TN": 1,
+            "FP": 0,
+            "FN": 1,
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "accuracy": 0.8571428571428571
+          },
+          "China_MotorBike": {
+            "TP": 7,
+            "TN": 0,
+            "FP": 0,
+            "FN": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "Czech": {
+            "TP": 2,
+            "TN": 4,
+            "FP": 0,
+            "FN": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "India": {
+            "TP": 2,
+            "TN": 4,
+            "FP": 1,
+            "FN": 0,
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "accuracy": 0.8571428571428571
+          },
+          "Japan": {
+            "TP": 6,
+            "TN": 1,
+            "FP": 0,
+            "FN": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "Norway": {
+            "TP": 2,
+            "TN": 4,
+            "FP": 0,
+            "FN": 1,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "accuracy": 0.8571428571428571
+          },
+          "United_States": {
+            "TP": 6,
+            "TN": 0,
+            "FP": 0,
+            "FN": 1,
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "f1": 0.923076923076923,
+            "accuracy": 0.8571428571428571
+          }
+        }
+      },
+      {
+        "model": "yolo12s_seed0_best",
+        "images": 48,
+        "normal_images": 15,
+        "damaged_images": 33,
+        "binary": {
+          "TP": 30,
+          "TN": 14,
+          "FP": 1,
+          "FN": 3,
+          "precision": 0.967741935483871,
+          "recall": 0.9090909090909091,
+          "f1": 0.9374999999999999,
+          "accuracy": 0.9166666666666666
+        },
+        "by_class": {
+          "longitudinal_crack": {
+            "TP": 14,
+            "TN": 32,
+            "FP": 1,
+            "FN": 1,
+            "precision": 0.9333333333333333,
+            "recall": 0.9333333333333333,
+            "f1": 0.9333333333333333,
+            "accuracy": 0.9583333333333334
+          },
+          "transverse_crack": {
+            "TP": 8,
+            "TN": 36,
+            "FP": 0,
+            "FN": 4,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "accuracy": 0.9166666666666666
+          },
+          "alligator_crack": {
+            "TP": 9,
+            "TN": 36,
+            "FP": 1,
+            "FN": 2,
+            "precision": 0.9,
+            "recall": 0.8181818181818182,
+            "f1": 0.8571428571428572,
+            "accuracy": 0.9375
+          },
+          "pothole": {
+            "TP": 11,
+            "TN": 34,
+            "FP": 0,
+            "FN": 3,
+            "precision": 1.0,
+            "recall": 0.7857142857142857,
+            "f1": 0.88,
+            "accuracy": 0.9375
+          }
+        },
+        "by_scene": {
+          "China_Drone": {
+            "TP": 5,
+            "TN": 1,
+            "FP": 0,
+            "FN": 1,
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "accuracy": 0.8571428571428571
+          },
+          "China_MotorBike": {
+            "TP": 7,
+            "TN": 0,
+            "FP": 0,
+            "FN": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "Czech": {
+            "TP": 2,
+            "TN": 4,
+            "FP": 0,
+            "FN": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "India": {
+            "TP": 2,
+            "TN": 4,
+            "FP": 1,
+            "FN": 0,
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "accuracy": 0.8571428571428571
+          },
+          "Japan": {
+            "TP": 6,
+            "TN": 1,
+            "FP": 0,
+            "FN": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "accuracy": 1.0
+          },
+          "Norway": {
+            "TP": 2,
+            "TN": 4,
+            "FP": 0,
+            "FN": 1,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "accuracy": 0.8571428571428571
+          },
+          "United_States": {
+            "TP": 6,
+            "TN": 0,
+            "FP": 0,
+            "FN": 1,
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "f1": 0.923076923076923,
+            "accuracy": 0.8571428571428571
+          }
+        }
+      }
+    ],
+    "run": {
+      "run_id": "20261030T065937751738Z",
+      "started_at_utc": "2026-10-30T06:59:37.751738+00:00",
+      "evaluation_date": "2026-10-30",
+      "settings": {
+        "confidence": 0.25,
+        "image_size": 640,
+        "nms_iou": 0.7,
+        "box_iou": 0.5,
+        "max_det": 300,
+        "device": "cpu",
+        "precision": "fp32",
+        "augment": false
+      },
+      "dataset": {
+        "sample_id": "rdd2022-48-seed20260928",
+        "selection_seed": 20260928,
+        "selection_origin": "Original 2026-09-28 predictions.csv; fixed image identities, not a new random sample",
+        "dataset": "dronefreak/RDD2022",
+        "revision": "72b01f94c2e5bfe430861afd73995f2d412b8855",
+        "split": "test",
+        "official_article_version": 1,
+        "official_archive_file_id": 38030910,
+        "official_archive_size": 13264172619,
+        "official_archive_md5": "b62bd51d2ffcfaa76c60f234f0cc2bb3",
+        "official_annotations_sha256": "1811a25ed3fac2eb6f9e728da3ee3bd66709d7ddbe346575dea9c4c6fb017e3c",
+        "changed_labels": 17
+      },
+      "inputs": {
+        "selection_sha256": "8b2bd4c40db6796ee69bf807afca4977a4f5a176f04633e0c579ea8c91b5c0eb",
+        "manifest_sha256": "42b03f9c8b76f5845a654e92fde926ae805b4de87822026a924f723a01968b0c",
+        "annotations_sha256": "1811a25ed3fac2eb6f9e728da3ee3bd66709d7ddbe346575dea9c4c6fb017e3c"
+      },
+      "models": [
+        {
+          "name": "yolov8s_seed0_best.pt",
+          "sha256": "565aae6915e34e4f7f4c44dac0bdcf9fff21b83c4adc74cc97ca09cc31882ce8"
+        },
+        {
+          "name": "yolo12s_seed0_best.pt",
+          "sha256": "138d3c738d53fdb9dd53297607bc612a4835c0554d3c1acb3f272d9987ee3cb3"
+        }
+      ],
+      "environment": {
+        "python": "3.12.9",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "packages": {
+          "ultralytics": "8.4.163",
+          "torch": "2.14.0+cpu",
+          "torchvision": "0.29.0+cpu",
+          "numpy": "2.5.2",
+          "opencv-python": "5.0.0.93",
+          "Pillow": "12.3.0",
+          "PyYAML": "6.0.3",
+          "scipy": "1.18.1",
+          "matplotlib": "3.11.2",
+          "polars": "1.44.2",
+          "ultralytics-thop": "2.1.6",
+          "tzdata": "2026.5"
+        }
+      },
+      "source_sha256": {
+        "prepare_evaluation.py": "774ed847e0185150e82f0a4eaec1273e1ed571d86d1d30ab9b8eb8aec3408e9f",
+        "run_evaluation.py": "87b7f989f3841eb3efc01100ae9e0856633fc4c883ca4b0f0aef94b1e2ec255f",
+        "evaluate_images.py": "3388e8ecdf008cef86f31184f3a5f89cd00cb9687b4a76217503fa7f76ff380f",
+        "evaluate_boxes.py": "ba37850422a2318e17878858302a9cbfc956ffebfb62f82157c6d34cda399328",
+        "evaluate_map.py": "81433bdf331d5bebdf80ae06bcae699150af32c3c09f24e93f0ce6050096c163",
+        "evaluation_report.py": "f21de1ffe71aafb5904d7e32ad3083b4c3691970cd2d01728dd78e94c4317e59",
+        "rdd2022_official.py": "0f95df40420cb0c28553f321944d7e3e271dc1141445a0efff8d2963dab3ed00",
+        "correct_rdd2022_labels.py": "1c476c4fe84d21b241497a14a1465b23b925cf8a374928868dc1707b6e12f906",
+        "sample_rdd2022.py": "0133fa60bb36e5805413bd8416deb456a69d9c8d383a536c987ce76d0231b46b",
+        "evaluation/REVIEW_NOTES.md": "95b40baea46b3221557d377799bf3e23c38f31bb807ae21501f42855dae66396",
+        "requirements-evaluation.txt": "2c7e01a9f3474b28d1710da23387914a99bc2fdb67ea2b707fe06aeb703c1328"
+      }
+    }
+  },
+  "box_level": {
+    "iou_threshold": 0.5,
+    "matching": "one-to-one, same-class, highest IoU first",
+    "models": {
+      "yolo12s_seed0_best": {
+        "images": 48,
+        "overall": {
+          "TP": 55,
+          "FP": 15,
+          "FN": 34,
+          "precision": 0.7857142857142857,
+          "recall": 0.6179775280898876,
+          "f1": 0.6918238993710691
+        },
+        "by_class": {
+          "longitudinal_crack": {
+            "TP": 22,
+            "FP": 9,
+            "FN": 18,
+            "precision": 0.7096774193548387,
+            "recall": 0.55,
+            "f1": 0.619718309859155
+          },
+          "transverse_crack": {
+            "TP": 8,
+            "FP": 1,
+            "FN": 8,
+            "precision": 0.8888888888888888,
+            "recall": 0.5,
+            "f1": 0.64
+          },
+          "alligator_crack": {
+            "TP": 9,
+            "FP": 4,
+            "FN": 3,
+            "precision": 0.6923076923076923,
+            "recall": 0.75,
+            "f1": 0.7199999999999999
+          },
+          "pothole": {
+            "TP": 16,
+            "FP": 1,
+            "FN": 5,
+            "precision": 0.9411764705882353,
+            "recall": 0.7619047619047619,
+            "f1": 0.8421052631578947
+          }
+        }
+      },
+      "yolov8s_seed0_best": {
+        "images": 48,
+        "overall": {
+          "TP": 58,
+          "FP": 12,
+          "FN": 31,
+          "precision": 0.8285714285714286,
+          "recall": 0.651685393258427,
+          "f1": 0.7295597484276731
+        },
+        "by_class": {
+          "longitudinal_crack": {
+            "TP": 22,
+            "FP": 5,
+            "FN": 18,
+            "precision": 0.8148148148148148,
+            "recall": 0.55,
+            "f1": 0.6567164179104479
+          },
+          "transverse_crack": {
+            "TP": 9,
+            "FP": 1,
+            "FN": 7,
+            "precision": 0.9,
+            "recall": 0.5625,
+            "f1": 0.6923076923076923
+          },
+          "alligator_crack": {
+            "TP": 10,
+            "FP": 5,
+            "FN": 2,
+            "precision": 0.6666666666666666,
+            "recall": 0.8333333333333334,
+            "f1": 0.7407407407407408
+          },
+          "pothole": {
+            "TP": 17,
+            "FP": 1,
+            "FN": 4,
+            "precision": 0.9444444444444444,
+            "recall": 0.8095238095238095,
+            "f1": 0.8717948717948718
+          }
+        }
+      }
+    },
+    "inputs": {
+      "run_id": "20261030T065937751738Z",
+      "annotations_sha256": "1811a25ed3fac2eb6f9e728da3ee3bd66709d7ddbe346575dea9c4c6fb017e3c",
+      "predictions_sha256": "0f6e35c0a329abe1db45b75d8d5a9e347ea259267b486a59dfeea89c73243880"
+    }
+  },
+  "map": {
+    "implementation": "Ultralytics detection validator",
+    "iou_thresholds": [
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "confidence_floor": 0.001,
+    "nms_iou": 0.7,
+    "max_det": 300,
+    "batch": 1,
+    "rect": true,
+    "image_size": 640,
+    "coordinates": "Official VOC xyxy used directly, no offset or clipping; converted to normalized xywh",
+    "models": {
+      "yolov8s_seed0_best": {
+        "images": 48,
+        "map50": 0.8185971346743028,
+        "map50_95": 0.5195893952149498,
+        "by_class": {
+          "longitudinal_crack": {
+            "ap50": 0.6975873037395582,
+            "ap50_95": 0.44169974549922364
+          },
+          "transverse_crack": {
+            "ap50": 0.8083329809893992,
+            "ap50_95": 0.37375749182463897
+          },
+          "alligator_crack": {
+            "ap50": 0.9281904761904762,
+            "ap50_95": 0.6932432428682429
+          },
+          "pothole": {
+            "ap50": 0.8402777777777778,
+            "ap50_95": 0.5696571006676938
+          }
+        },
+        "speed_ms_per_image": {
+          "preprocess": 1.3799416666036752,
+          "inference": 222.7153291664763,
+          "loss": 0.002047916723313392,
+          "postprocess": 1.282829166711963
+        }
+      },
+      "yolo12s_seed0_best": {
+        "images": 48,
+        "map50": 0.7953097407695461,
+        "map50_95": 0.4897545003875422,
+        "by_class": {
+          "longitudinal_crack": {
+            "ap50": 0.6412363300442658,
+            "ap50_95": 0.4050234269979803
+          },
+          "transverse_crack": {
+            "ap50": 0.8257336701127818,
+            "ap50_95": 0.3748913469994658
+          },
+          "alligator_crack": {
+            "ap50": 0.8366499153020893,
+            "ap50_95": 0.6254860060229626
+          },
+          "pothole": {
+            "ap50": 0.8776190476190475,
+            "ap50_95": 0.5536172215297602
+          }
+        },
+        "speed_ms_per_image": {
+          "preprocess": 2.7858041667059297,
+          "inference": 635.2548500000618,
+          "loss": 0.0037875001908105332,
+          "postprocess": 3.1195145834317373
+        }
+      }
+    }
+  }
+}

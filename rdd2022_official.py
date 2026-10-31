@@ -135,11 +135,19 @@ def target_labels(objects):
 
 
 class OfficialAnnotations:
-    def __init__(self):
-        url, size = archive_location()
+    def __init__(self, url=None, size=None):
+        if url is None and size is None:
+            url, size = archive_location()
+        elif url is None or size is None:
+            raise ValueError("Provide both archive URL and size")
         self.url = url
         self.outer = zipfile.ZipFile(HTTPRangeFile(url, size))
         self.countries = {}
+
+    def close(self):
+        for archive in self.countries.values():
+            archive.close()
+        self.outer.close()
 
     def get(self, country, image_name):
         if country not in self.countries:

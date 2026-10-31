@@ -1,4 +1,4 @@
-"""诊断：把置信度阈值降到 0.05，看看两个模型"其实看到了什么"。"""
+"""查看两个模型在 conf=0.05 时的候选检测。"""
 from pathlib import Path
 
 from ultralytics import YOLO
@@ -9,7 +9,6 @@ for weights in ["yolov8s_seed0_best.pt", "yolo12s_seed0_best.pt"]:
     model = YOLO(weights)
     print(f"\n{'=' * 58}\n{weights}\n{'=' * 58}")
     for img in IMAGES:
-        # conf=0.05 表示"只要模型有一点点怀疑就报出来"
         r = model(str(img), conf=0.05, verbose=False)[0]
         print(f"\n  {img.name}  →  共 {len(r.boxes)} 个候选")
         if len(r.boxes) == 0:

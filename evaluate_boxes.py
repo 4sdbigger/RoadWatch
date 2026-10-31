@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -19,7 +20,7 @@ def iou(a, b):
 
 def valid_box(box):
     return (isinstance(box, list) and len(box) == 4 and
-            all(isinstance(v, (int, float)) for v in box) and
+            all(isinstance(v, (int, float)) and math.isfinite(v) for v in box) and
             box[2] > box[0] and box[3] > box[1])
 
 
@@ -47,8 +48,8 @@ def rates(counts):
     tp, fp, fn = (counts[k] for k in ("TP", "FP", "FN"))
     precision = tp / (tp + fp) if tp + fp else None
     recall = tp / (tp + fn) if tp + fn else None
-    f1 = (2 * precision * recall / (precision + recall)
-          if precision is not None and recall is not None and precision + recall else None)
+    f1 = None if precision is None or recall is None else (
+        2 * precision * recall / (precision + recall) if precision + recall else 0.0)
     return {"TP": tp, "FP": fp, "FN": fn, "precision": precision, "recall": recall, "f1": f1}
 
 
@@ -66,6 +67,19 @@ def evaluate(annotation_rows, prediction_rows, threshold):
         if any(not valid_box(obj["box"]) for obj in truth):
             raise ValueError(f"Invalid annotation box: {image}")
         annotations[image] = truth
+
+    if not annotations or not prediction_rows:
+        raise ValueError("Annotations and predictions must not be empty")
+    # Missing rows would leave some reference boxes unscored.
+    expected_images = set(annotations)
+    images_by_model = defaultdict(set)
+    for row in prediction_rows:
+        images_by_model[row["model"]].add(row["image"])
+    for model, images in images_by_model.items():
+        if images != expected_images:
+            raise ValueError(f"Incomplete image coverage for {model}: "
+                             f"missing={sorted(expected_images - images)}, "
+                             f"unexpected={sorted(images - expected_images)}")
 
     counts = defaultdict(lambda: defaultdict(Counter))
     details, seen = [], set()
@@ -114,6 +128,20 @@ def evaluate(annotation_rows, prediction_rows, threshold):
     return models, details
 
 
+def write_results(models, details, output_dir, threshold, provenance=None):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    summary = {"iou_threshold": threshold, "matching": "one-to-one, same-class, highest IoU first",
+               "models": models}
+    if provenance is not None:
+        summary["inputs"] = provenance
+    (output_dir / "box_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    with (output_dir / "box_details.csv").open("w", newline="", encoding="utf-8-sig") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["model", "image", "status", "class", "reference_box", "predicted_box",
+                         "confidence", "iou", "nearest_class", "nearest_iou"])
+        writer.writerows(details)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--annotations", type=Path, default=Path("test_images/official_annotations.csv"))
@@ -122,15 +150,10 @@ def main():
     parser.add_argument("--iou", type=float, default=0.5)
     args = parser.parse_args()
     models, details = evaluate(read_csv(args.annotations), read_csv(args.predictions), args.iou)
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    summary = {"iou_threshold": args.iou, "matching": "one-to-one, same-class, highest IoU first",
-               "models": models}
-    (args.output_dir / "box_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    with (args.output_dir / "box_details.csv").open("w", newline="", encoding="utf-8-sig") as stream:
-        writer = csv.writer(stream)
-        writer.writerow(["model", "image", "status", "class", "reference_box", "predicted_box",
-                         "confidence", "iou", "nearest_class", "nearest_iou"])
-        writer.writerows(details)
+    from prepare_evaluation import sha256
+    write_results(models, details, args.output_dir, args.iou,
+                  {"annotations_sha256": sha256(args.annotations),
+                   "predictions_sha256": sha256(args.predictions)})
     for model, result in models.items():
         print(model, result["overall"])
 

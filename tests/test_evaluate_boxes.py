@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from evaluate_boxes import evaluate, iou, match_boxes
+from evaluate_boxes import evaluate, iou, match_boxes, rates, valid_box
 
 
 class BoxEvaluationTests(unittest.TestCase):
@@ -38,6 +38,28 @@ class BoxEvaluationTests(unittest.TestCase):
     def test_invalid_threshold(self):
         with self.assertRaises(ValueError):
             evaluate([], [], 0)
+
+    def test_missing_image_is_rejected_instead_of_inflating_recall(self):
+        annotations = [{"image": name, "official_objects": json.dumps([
+            {"class": "D40", "box": [0, 0, 10, 10]}])} for name in ("a.jpg", "b.jpg")]
+        predictions = [{"model": "m", "image": "a.jpg", "detections": json.dumps([
+            {"label": "pothole", "box": [0, 0, 10, 10], "confidence": .9}])}]
+        with self.assertRaisesRegex(ValueError, "Incomplete image coverage"):
+            evaluate(annotations, predictions, .5)
+
+    def test_empty_detection_row_still_counts_reference_as_missed(self):
+        annotations = [{"image": "a.jpg", "official_objects": json.dumps([
+            {"class": "D40", "box": [0, 0, 10, 10]}])}]
+        models, _ = evaluate(annotations, [{"model": "m", "image": "a.jpg", "detections": "[]"}], .5)
+        self.assertEqual(models["m"]["overall"]["FN"], 1)
+
+    def test_zero_true_positives_has_zero_f1_when_rates_defined(self):
+        self.assertEqual(rates({"TP": 0, "FP": 1, "FN": 1})["f1"], 0)
+        self.assertIsNone(rates({"TP": 0, "FP": 0, "FN": 1})["precision"])
+
+    def test_nonfinite_coordinates_are_rejected(self):
+        self.assertFalse(valid_box([0, 0, float("inf"), 10]))
+        self.assertFalse(valid_box([0, float("nan"), 10, 10]))
 
 
 if __name__ == "__main__":

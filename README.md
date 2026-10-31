@@ -1,14 +1,8 @@
 # RoadWatch AI
 
-RoadWatch AI is a road damage detection project that uses pre-trained YOLO models to identify road damage in images and videos.
-
-The system can detect different types of road damage, generate annotated images with bounding boxes, and provide detection statistics.
-
-The project is currently a locally running prototype. Detection deduplication and comprehensive accuracy evaluation have not yet been completed.
+RoadWatch AI uses pre-trained YOLO models to detect road damage in images and videos. It saves annotated images, tracks damage across video frames, and compares model results against RDD2022 labels.
 
 ## 1. Clone the Repository
-
-Make sure Git and Python are installed and that you have access to the repository.
 
 ```bash
 git clone https://gitlab.cse.unsw.edu.au/coursework/comp3110/26t3/students/groups/G02.git
@@ -17,14 +11,14 @@ cd G02
 
 ## 2. Environment Setup (Windows)
 
-Open a terminal in the project directory and run the following commands one at a time:
+Run these commands from the project directory:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install ultralytics
 ```
 
-The commands below use Python directly from the virtual environment, so manual activation is not required.
+The examples below use the virtual environment's Python executable.
 
 ## 3. Download Models and Prepare Test Data
 
@@ -39,11 +33,11 @@ Place the following model weights in the project root directory:
 
 [YOLO RDD2022 Benchmark – Hugging Face](https://huggingface.co/SreekarAditya/yolo-rdd2022-benchmark/tree/main/yolo-rdd2022-benchmark)
 
-These models have been trained for road damage detection using the RDD2022 dataset, rather than general-purpose object detection.
+Both models were trained on RDD2022.
 
 ## 4. Image Detection
 
-Create a folder named `test_images` in the project directory and add JPG, JPEG, or PNG images.
+The default input folder is `test_images/`. JPG, JPEG and PNG files are supported. Use `--images-dir` for another folder; subdirectories are not scanned.
 
 **Run detection using YOLOv8s:**
 
@@ -63,7 +57,40 @@ Detection results are saved to:
 outputs/<model_name>/
 ```
 
-The image detection script identifies four categories of road damage:
+To process the Australia samples:
+
+```powershell
+.\.venv\Scripts\python.exe detect.py yolov8s_seed0_best.pt --images-dir australia_test
+```
+
+| Parameter | Default | Description |
+|---|---|---|
+| Model filename | `yolov8s_seed0_best.pt` | Local model weights |
+| `--images-dir` | `test_images` | Input image directory |
+| `--output-dir` | `outputs/<model_name>` | Output folder |
+| `--conf` | `0.25` | Confidence threshold, greater than 0 and at most 1 |
+| `--imgsz` | `1280` | Inference image size, at least 32 |
+| `--iou` | `0.3` | NMS IoU threshold, greater than 0 and at most 1 |
+| `--device` | `cpu` | CPU or a supported CUDA GPU index, such as `0` |
+
+To use the evaluation settings:
+
+```powershell
+.\.venv\Scripts\python.exe detect.py yolov8s_seed0_best.pt --images-dir australia_test --output-dir outputs/australia_640 --conf 0.25 --imgsz 640 --iou 0.7 --device cpu
+```
+
+Image detection defaults to `imgsz=1280` and `iou=0.3`; evaluation uses `640` and `0.7`. Output files are named `<original_filename>_detected.jpg`. Running again in the same folder replaces files with matching names. Input and output folders must differ.
+
+The same function can be called from Python:
+
+```python
+from detect import detect_images
+
+report = detect_images(images_dir="australia_test", output_dir="outputs/australia")
+print(report["counts"])
+```
+
+Supported classes:
 
 | Category | Description |
 |---|---|
@@ -74,114 +101,79 @@ The image detection script identifies four categories of road damage:
 
 ## 5. Model Evaluation
 
-The project includes an evaluation script for comparing YOLO models using labelled images.
+The comparison uses 48 RDD2022 images with labels from the official VOC XML. Results and limitations are in [EVALUATION.md](EVALUATION.md).
 
-### 5.1 Prepare Labelled Images
+### 5.1 Dependencies
 
-Place manually labelled images in the `test_images` folder.
-
-Generate an annotation template:
+The evaluation uses Python 3.12 and CPU PyTorch:
 
 ```powershell
-.\.venv\Scripts\python.exe evaluate_images.py --init-manifest
+.\.venv\Scripts\python.exe -m pip install -r requirements-evaluation.txt
 ```
 
-Open `test_images/labels.csv` and fill in the following fields:
-
-- `scene`: The road scene or environment.
-- `labels`: The road damage categories present in the image, separated by semicolons.
-- `source` (optional): The source of the image.
-
-Use `normal` only when none of the four target damage categories is present.
-
-An empty label is not considered a normal road image.
-
-### 5.2 Optional: Sample Images from RDD2022
-
-If manually collected images are unavailable, the project provides a script to sample 48 images from an RDD2022 dataset mirror.
+### 5.2 Prepare the Images
 
 ```powershell
-.\.venv\Scripts\python.exe sample_rdd2022.py
+.\.venv\Scripts\python.exe prepare_evaluation.py
 ```
 
-**Dataset sources:**
+`prepare_evaluation.py` downloads the images listed in `evaluation/sample.json` and reads their official annotations. The dataset version and file checksums are stored with the image list.
 
-- [RDD2022 Dataset – Figshare](https://figshare.com/articles/dataset/RDD2022_-_The_multi-national_Road_Damage_Dataset_released_through_CRDDC_2022/21431547)
-- [RDD2022 Dataset Mirror – Hugging Face](https://huggingface.co/datasets/dronefreak/RDD2022)
+- `test_images/labels.csv`: image-level labels.
+- `test_images/official_annotations.csv`: official classes and boxes, alongside the mirror labels.
+- `test_images/provenance.json`: data versions and checksums.
 
-The sampler checks each selected image against the official VOC XML, writes corrected labels to `test_images/labels.csv`, and preserves the original classes and boxes in `test_images/official_annotations.csv`. It does not overwrite an existing manifest or audit file. To correct an older mirror-labelled sample instead, run `python correct_rdd2022_labels.py --apply` after backing up its manifest.
+Skip this command if the data is already prepared. Existing annotation files are not overwritten.
 
-**Important limitations:**
+### 5.3 Run the Comparison
 
-- The dataset mirror's labelled test split was created by re-splitting the original training images.
-- It is not the official unlabelled RDD2022 test set.
-- The `normal` label indicates that none of the four selected damage categories is annotated. It does not guarantee that the road is undamaged.
-- Some images may contain visible cracks, road patches, or other damage that is not annotated.
-- The sampled images may overlap with the model's training data.
-
-Labels should therefore be reviewed before interpreting evaluation results.
-
-### 5.3 Compare YOLO Models
-
-After downloading both model weights, run:
+Place both `.pt` weights in the project root, then run:
 
 ```powershell
-.\.venv\Scripts\python.exe evaluate_images.py --model yolov8s_seed0_best.pt --model yolo12s_seed0_best.pt --save-images
+.\.venv\Scripts\python.exe run_evaluation.py
 ```
 
-Default parameters:
+Settings: confidence `0.25`, image size `640`, NMS IoU `0.7`, up to 300 detections per image, CPU. AP is evaluated separately at confidence `0.001`, over IoU thresholds `0.50:0.05:0.95`.
 
-- Confidence threshold: `0.25` (`--conf`)
-- Input image size: `640` (`--imgsz`)
+Results are saved to `outputs/evaluation/`. Earlier results are backed up under `outputs/evaluation_history/`.
 
-Evaluation results are saved in:
-
-```text
-outputs/evaluation/
-```
-
-The output includes:
-
-| File | Description |
+| File | Contents |
 |---|---|
-| `predictions.csv` | Ground truth labels, predictions, and TP/TN/FP/FN for each image |
-| `metrics.csv` | Overall, per-class, and per-scene evaluation metrics |
-| `summary.json` | Evaluation settings and complete metrics |
-| Annotated images | Images with predicted bounding boxes (when `--save-images` is enabled) |
+| `predictions.csv` | Per-image labels, detections/boxes and outcomes |
+| `metrics.csv`, `summary.json` | Overall, per-class and per-scene image-level results |
+| `box_details.csv`, `box_summary.json` | One-to-one same-class box matching at IoU >= 0.5 |
+| `map_summary.json` | Overall and per-class AP50 and AP50-95 |
+| `run.json` | Settings, environment and checksums |
+| `report.md` | Evaluation report |
+| Model subdirectories | Annotated reference images |
 
-### 5.4 Evaluation Metrics
+`evaluation/results.json` contains a copy of the results. `python evaluation_report.py` builds [EVALUATION.md](EVALUATION.md) from this file. Image review notes are kept in `evaluation/REVIEW_NOTES.md`.
 
-The evaluation calculates metrics including:
+### 5.4 Metrics
 
-- **Precision:** The proportion of predicted positive cases that are correct.
-- **Recall:** The proportion of actual positive cases detected.
-- **F1-score:** The harmonic mean of precision and recall.
+- Image-level binary precision/recall/F1 asks whether any of the four target damage categories is present. A true positive can still have a wrong class or a misplaced box.
+- Image-level per-class metrics score each category independently.
+- Box precision, recall and F1 use one-to-one, same-class matches at IoU >= 0.5.
+- AP uses the Ultralytics validator across confidence and IoU thresholds, separately from the confidence-0.25 box check.
+- `normal` means no official annotation for the four target classes, not a manually verified undamaged road. The sample may overlap model training data and cannot establish independent-test accuracy.
 
-Formulas:
+Data and model sources are listed in [DATA_SOURCES.md](DATA_SOURCES.md). Images, weights and detection outputs are excluded from Git.
 
-```text
-Precision = TP / (TP + FP)
-Recall    = TP / (TP + FN)
-F1-score  = 2 × Precision × Recall / (Precision + Recall)
-```
+### 5.5 Other Images
 
-The metrics above are based on **image-level class presence**, not bounding-box location or Intersection over Union (IoU).
-
-As a result, an image may count as a binary true positive even if the predicted road damage category is incorrect.
-
-Undefined metric values are represented as `null`.
-
-Additional experimental findings and limitations are documented in [EVALUATION.md](EVALUATION.md).
-
-### 5.5 Check Bounding Boxes
-
-After generating `outputs/evaluation/predictions.csv` and `test_images/official_annotations.csv`, run:
+For a separate set of images, create an annotation template:
 
 ```powershell
-.\.venv\Scripts\python.exe evaluate_boxes.py
+.\.venv\Scripts\python.exe evaluate_images.py --init-manifest --images-dir independent_images --manifest independent_images/labels.csv
 ```
 
-This matches predictions one-to-one with official boxes of the same class at IoU >= 0.5. It writes `box_summary.json` and `box_details.csv` to `outputs/evaluation/`. This fixed-threshold check is not COCO mAP or an independent test estimate. The 48-image comparison and preliminary visual-review notes are in [EVALUATION.md](EVALUATION.md); dataset and model attribution is in [DATA_SOURCES.md](DATA_SOURCES.md). Model weights, test images, and generated outputs stay local and are not committed to G02.
+Fill `scene`, `source` and `labels` (`longitudinal_crack`, `transverse_crack`, `alligator_crack`, `pothole`, separated by semicolons; use `normal` only after review). Then run:
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_images.py --manifest independent_images/labels.csv --model yolov8s_seed0_best.pt --model yolo12s_seed0_best.pt --conf 0.25 --imgsz 640 --iou 0.7 --output-dir outputs/independent_evaluation --save-images
+```
+
+This command evaluates image-level labels. Box metrics and AP also require bounding-box annotations. For an independent test, record the image sources and keep test images separate from images used for tuning.
 
 ## 6. Video Detection
 
@@ -207,13 +199,13 @@ test.mp4
 
 | Parameter | Description |
 |---|---|
-| `--interval 0.3` | Processes a video frame approximately every 0.3 seconds |
+| `--interval 0.3` | Saves a debug screenshot approximately every 0.3 seconds; tracking processes every frame |
 | `--conf 0.25` | Sets the confidence threshold (default: 0.25) |
 | `--model` | Specifies the YOLO model weights (default: YOLOv8s) |
 
 Lowering the confidence threshold may increase the number of detected objects but can also increase false positives.
 
-**Note:** The original video detection script only detects potholes. To enable detection of all supported categories, remove `classes=classes` from the model inference call if this argument is still present.
+The current video script tracks all supported damage categories. `--min-hits` filters short tracks; optional `--relink-window START:END` merges compatible fragments only within manually verified static-camera shots.
 
 After processing, the terminal displays the output directory.
 
@@ -224,17 +216,9 @@ The generated results include:
 
 ## 7. Current Limitations
 
-RoadWatch AI is still under development.
-
-Current limitations include:
-
-- Detection results may contain false positives or missed road damage.
-- The same damage may be detected multiple times across different video frames.
-- Image-level scores and a fixed-threshold box-IoU check are exploratory; standard mAP and an independent, manually reviewed test set are still needed.
-- Some evaluation images may overlap with model training data.
-- Detection performance may vary depending on lighting, road conditions, camera angle, and image quality.
-
-Future improvements will focus on more reliable evaluation, reducing duplicate detections, and exploring practical road inspection applications.
+- Lighting, viewing angle and image quality can cause false positives and missed damage.
+- Tracking reduces repeated counts, but a lost track can receive a new ID. Static-shot relinking is only suitable for fixed-camera sections without scene cuts.
+- The 48-image evaluation is small and may overlap with model training data. An independent, manually reviewed test set is still needed.
 
 ## 8. Project Information
 
@@ -243,9 +227,7 @@ Future improvements will focus on more reliable evaluation, reducing duplicate d
 **Group:** G02  
 **Repository:** [COMP3110 G02 GitLab](https://gitlab.cse.unsw.edu.au/coursework/comp3110/26t3/students/groups/G02)
 
-## 注意
+## Notes
 
-- `0 candidate(s)` 表示该帧没有符合条件的检测结果，不代表程序出错，也不保证画面中没有损坏。
-- 当前结果按帧记录，同一处损坏可能重复出现，不能直接把框的总数当作损坏数量。
-- 权重和视频文件名必须与命令一致，注意 Windows 隐藏扩展名导致的 `test.mp4.mp4`。
-- 不要提交 `.venv`、模型权重、视频、输出文件或 API 密钥。
+- `0 candidate(s)` means no detection passed the threshold in that frame.
+- Frame-level box counts and confirmed track counts measure different things; neither guarantees the number of distinct physical defects.

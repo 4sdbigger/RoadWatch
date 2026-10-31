@@ -1,4 +1,4 @@
-"""Compare road-damage models against manually labelled images."""
+"""Image-level evaluation of road damage detections."""
 
 import argparse
 import csv
@@ -158,7 +158,8 @@ def detections_from_result(result, names):
     return detections
 
 
-def evaluate_model(model_path, samples, confidence, image_size, output_dir, save_images):
+def evaluate_model(model_path, samples, confidence, image_size, output_dir, save_images,
+                   nms_iou=0.7, device="cpu"):
     from ultralytics import YOLO
 
     model = YOLO(str(model_path))
@@ -170,7 +171,8 @@ def evaluate_model(model_path, samples, confidence, image_size, output_dir, save
 
     for index, sample in enumerate(samples, start=1):
         result = model(str(sample["path"]), conf=confidence, imgsz=image_size,
-                       verbose=False)[0]
+                       iou=nms_iou, device=device, max_det=300, augment=False,
+                       quantize=32, verbose=False)[0]
         detections = detections_from_result(result, model.names)
         predicted = {item["label"] for item in detections}
         truth = sample["truth"]
@@ -209,7 +211,7 @@ def evaluate_model(model_path, samples, confidence, image_size, output_dir, save
     }
 
 
-def write_results(rows, summaries, output_dir, confidence, image_size):
+def write_results(rows, summaries, output_dir, confidence, image_size, run_metadata=None):
     output_dir.mkdir(parents=True, exist_ok=True)
     with (output_dir / "predictions.csv").open("w", newline="", encoding="utf-8-sig") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
@@ -235,6 +237,8 @@ def write_results(rows, summaries, output_dir, confidence, image_size):
         "image_size": image_size,
         "models": summaries,
     }
+    if run_metadata is not None:
+        report["run"] = run_metadata
     (output_dir / "summary.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -250,6 +254,8 @@ def main():
                         help="Model weights; pass once per model")
     parser.add_argument("--conf", type=float, default=0.25)
     parser.add_argument("--imgsz", type=int, default=640)
+    parser.add_argument("--iou", type=float, default=0.7, help="NMS IoU threshold")
+    parser.add_argument("--device", default="cpu")
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/evaluation"))
     parser.add_argument("--save-images", action="store_true")
     args = parser.parse_args()
@@ -265,6 +271,8 @@ def main():
         parser.error("--conf must be between 0 and 1")
     if args.imgsz < 32:
         parser.error("--imgsz must be at least 32")
+    if not 0 < args.iou <= 1:
+        parser.error("--iou must be in (0, 1]")
     models = [path.resolve() for path in args.model]
     if len({path.stem for path in models}) != len(models):
         parser.error("Model filenames must have distinct stems")
@@ -277,7 +285,8 @@ def main():
     summaries = []
     for model_path in models:
         model_rows, summary = evaluate_model(
-            model_path, samples, args.conf, args.imgsz, args.output_dir, args.save_images
+            model_path, samples, args.conf, args.imgsz, args.output_dir, args.save_images,
+            args.iou, args.device
         )
         rows.extend(model_rows)
         summaries.append(summary)
@@ -285,7 +294,8 @@ def main():
         print(f"{summary['model']}: TP={binary['TP']} FP={binary['FP']} "
               f"FN={binary['FN']} TN={binary['TN']} "
               f"precision={binary['precision']} recall={binary['recall']}")
-    write_results(rows, summaries, args.output_dir, args.conf, args.imgsz)
+    write_results(rows, summaries, args.output_dir, args.conf, args.imgsz,
+                  {"nms_iou": args.iou, "device": args.device, "max_det": 300})
     print(f"Results: {args.output_dir.resolve()}")
 
 
