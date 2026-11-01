@@ -76,7 +76,8 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--evaluation-date", help="Sydney calendar date; defaults to current Sydney date")
     args = parser.parse_args()
-    model_paths = args.model or [Path("yolov8s_seed0_best.pt"), Path("yolo12s_seed0_best.pt")]
+    model_paths = args.model or [Path("yolov8s_seed0_best.pt"), Path("yolo12s_seed0_best.pt"),
+                                Path("yolo12m_seed0_best.pt")]
     if len({p.stem for p in model_paths}) != len(model_paths) or any(not p.is_file() for p in model_paths):
         parser.error("Provide existing model weights with distinct filename stems")
     selection, samples, annotation_rows = verify_inputs(args.selection, args.manifest, args.annotations)

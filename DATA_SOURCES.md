@@ -10,7 +10,7 @@ Full images, official box annotations and overlays are stored locally in `test_i
 
 ## Models
 
-The weights `yolov8s_seed0_best.pt` and `yolo12s_seed0_best.pt` come from [SreekarAditya/yolo-rdd2022-benchmark](https://huggingface.co/SreekarAditya/yolo-rdd2022-benchmark), released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both are used without retraining or modification.
+The weights `yolov8s_seed0_best.pt`, `yolo12s_seed0_best.pt` and `yolo12m_seed0_best.pt` come from [SreekarAditya/yolo-rdd2022-benchmark](https://huggingface.co/SreekarAditya/yolo-rdd2022-benchmark), released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are used without retraining or modification.
 
 Dataset citation: Arya, D., Maeda, H., Ghosh, S. K., Toshniwal, D., and Sekimoto, Y. (2022). *RDD2022: A multi-national image dataset for automatic Road Damage Detection*. arXiv:2209.08538.
 

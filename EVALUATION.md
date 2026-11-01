@@ -1,14 +1,14 @@
 # RoadWatch Model Comparison
 
-Evaluation date: 2026-10-30 (Australia/Sydney).
+Evaluation date: 2026-11-01 (Australia/Sydney).
 
-YOLOv8s and YOLO12s were evaluated on 48 images from RDD2022. Labels were checked against the official VOC annotations.
+YOLOv8s, YOLO12s, YOLO12m were evaluated on 48 images from RDD2022. Labels were checked against the official VOC annotations.
 
 ## Dataset and settings
 
 The sample was selected with seed 20260928 and is listed in `evaluation/sample.json`. Of the 48 images, 33 contain a target annotation and 15 do not. The four target classes are D00, D10, D20 and D40. The mirror and official labels differ on 17 images; all scores below use the official labels.
 
-Settings: confidence **0.25**, image size **640**, NMS IoU **0.7**, max detections **300**, device **cpu**. Both models use the same images and settings, without retraining or augmentation.
+Settings: confidence **0.25**, image size **640**, NMS IoU **0.7**, max detections **300**, device **cpu**. All models use the same images and settings, without retraining or augmentation.
 
 ## Image-level damage presence
 
@@ -18,6 +18,7 @@ An image is positive if it contains any target damage. This counts damage presen
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | YOLOv8s | 30 | 14 | 1 | 3 | 96.8% | 90.9% | 93.8% |
 | YOLO12s | 30 | 14 | 1 | 3 | 96.8% | 90.9% | 93.8% |
+| YOLO12m | 30 | 15 | 0 | 3 | 100.0% | 90.9% | 95.2% |
 
 ## Image-level results by class
 
@@ -33,6 +34,10 @@ Each category is scored separately. Multiple boxes of one class in an image coun
 | YOLO12s | transverse_crack | 8 | 0 | 4 | 100.0% | 66.7% | 80.0% |
 | YOLO12s | alligator_crack | 9 | 1 | 2 | 90.0% | 81.8% | 85.7% |
 | YOLO12s | pothole | 11 | 0 | 3 | 100.0% | 78.6% | 88.0% |
+| YOLO12m | longitudinal_crack | 14 | 0 | 1 | 100.0% | 93.3% | 96.6% |
+| YOLO12m | transverse_crack | 8 | 0 | 4 | 100.0% | 66.7% | 80.0% |
+| YOLO12m | alligator_crack | 9 | 0 | 2 | 100.0% | 81.8% | 90.0% |
+| YOLO12m | pothole | 12 | 0 | 2 | 100.0% | 85.7% | 92.3% |
 
 ## Bounding-box results
 
@@ -42,6 +47,7 @@ A match requires the same class and IoU >= 0.5. Matching is one-to-one, greedily
 | --- | --- | --- | --- | --- | --- | --- |
 | YOLOv8s | 58 | 12 | 31 | 82.9% | 65.2% | 73.0% |
 | YOLO12s | 55 | 15 | 34 | 78.6% | 61.8% | 69.2% |
+| YOLO12m | 62 | 6 | 27 | 91.2% | 69.7% | 79.0% |
 
 ## Average precision
 
@@ -51,6 +57,7 @@ AP is calculated with the Ultralytics validator at confidence 0.001. mAP50 uses 
 | --- | --- | --- |
 | YOLOv8s | 81.9% | 52.0% |
 | YOLO12s | 79.5% | 49.0% |
+| YOLO12m | 84.2% | 54.8% |
 
 | Model | Class | AP50 | AP50-95 |
 | --- | --- | --- | --- |
@@ -62,10 +69,14 @@ AP is calculated with the Ultralytics validator at confidence 0.001. mAP50 uses 
 | YOLO12s | transverse_crack | 82.6% | 37.5% |
 | YOLO12s | alligator_crack | 83.7% | 62.5% |
 | YOLO12s | pothole | 87.8% | 55.4% |
+| YOLO12m | longitudinal_crack | 73.0% | 46.4% |
+| YOLO12m | transverse_crack | 83.2% | 40.9% |
+| YOLO12m | alligator_crack | 95.1% | 73.5% |
+| YOLO12m | pothole | 85.5% | 58.5% |
 
 ## Running the experiment
 
-Use Python 3.12, install `requirements-evaluation.txt`, and place both model weights in the project root. Then run:
+Use Python 3.12, install `requirements-evaluation.txt`, and place the model weights in the project root. Then run:
 
 ```powershell
 python prepare_evaluation.py
@@ -96,12 +107,13 @@ Mirror revision: `72b01f94c2e5bfe430861afd73995f2d412b8855`. Official Figshare f
 | Official annotation audit | 1811a25ed3fac2eb6f9e728da3ee3bd66709d7ddbe346575dea9c4c6fb017e3c |
 | yolov8s_seed0_best.pt | 565aae6915e34e4f7f4c44dac0bdcf9fff21b83c4adc74cc97ca09cc31882ce8 |
 | yolo12s_seed0_best.pt | 138d3c738d53fdb9dd53297607bc612a4835c0554d3c1acb3f272d9987ee3cb3 |
+| yolo12m_seed0_best.pt | 3fe3eaf8fa8f9300d11286859f229aa61f151a06f11d334d654f716d6a63d57d |
 
-Python 3.12.9; Ultralytics 8.4.163; PyTorch 2.14.0+cpu. Run ID: `20261030T065937751738Z`. Full environment details are in `run.json`.
+Python 3.12.9; Ultralytics 8.4.163; PyTorch 2.14.0+cpu. Run ID: `20261101T041954251685Z`. Full environment details are in `run.json`.
 
 ## Limitations
 
-The mirror's labelled test split was re-split from original training images and may overlap the models' training data. The sample is also small and deliberately selected. These results therefore cannot establish performance on unseen roads or a reliable ranking of the two models. `normal` means no official annotation for the target classes; the road may still contain unlabelled damage.
+The mirror's labelled test split was re-split from original training images and may overlap the models' training data. The sample is also small and deliberately selected. These results therefore cannot establish performance on unseen roads or a reliable ranking of the models. `normal` means no official annotation for the target classes; the road may still contain unlabelled damage.
 
 An independent test set needs images from separate sources, reviewed class and box labels, and a held-out split that is not used for tuning.
 

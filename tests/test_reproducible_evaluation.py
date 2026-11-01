@@ -1,11 +1,12 @@
 import json
 import tempfile
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 from correct_rdd2022_labels import AUDIT_FIELDS, FIELDS, write_csv
 from evaluate_map import yolo_box
-from evaluation_report import percent
+from evaluation_report import percent, render
 from prepare_evaluation import sha256
 from run_evaluation import publish, verify_inputs
 
@@ -69,6 +70,21 @@ class ReproducibilityTests(unittest.TestCase):
 
     def test_report_rounding_ignores_binary_float_noise(self):
         self.assertEqual(percent(.9374999999999999), "93.8%")
+
+    def test_report_includes_additional_models(self):
+        path = Path(__file__).resolve().parents[1] / "evaluation/results.json"
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+        first = snapshot["image_level"]["models"][0]
+        added = deepcopy(first)
+        added["model"] = "additional_detector"
+        snapshot["image_level"]["models"].append(added)
+        for key in ("box_level", "map"):
+            snapshot[key]["models"][added["model"]] = deepcopy(snapshot[key]["models"][first["model"]])
+        snapshot["run"]["models"].append({"name": "additional_detector.pt", "sha256": "test"})
+        report = render(snapshot)
+        self.assertIn("additional_detector", report.split("## Dataset")[0])
+        self.assertIn("| additional_detector |", report)
+        self.assertNotIn("Both models", report)
 
 
 if __name__ == "__main__":

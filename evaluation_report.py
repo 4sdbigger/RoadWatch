@@ -24,8 +24,10 @@ def render(snapshot, review_notes=""):
     box_models = snapshot["box_level"]["models"]
     map_models = snapshot["map"]["models"]
     settings = run["settings"]
-    display_names = {"yolov8s_seed0_best": "YOLOv8s", "yolo12s_seed0_best": "YOLO12s"}
+    display_names = {"yolov8s_seed0_best": "YOLOv8s", "yolo12s_seed0_best": "YOLO12s",
+                     "yolo12m_seed0_best": "YOLO12m"}
     names = {s["model"]: display_names.get(s["model"], s["model"]) for s in summaries}
+    model_names = ", ".join(names.values())
     rows = []
     for summary in summaries:
         m = summary["binary"]
@@ -33,7 +35,7 @@ def render(snapshot, review_notes=""):
                      *[percent(m[k]) for k in ("precision", "recall", "f1")]])
     sections = ["# RoadWatch Model Comparison",
                 f"Evaluation date: {run['evaluation_date']} (Australia/Sydney).",
-                "YOLOv8s and YOLO12s were evaluated on 48 images from RDD2022. "
+                f"{model_names} were evaluated on {summaries[0]['images']} images from RDD2022. "
                 "Labels were checked against the official VOC annotations.",
                 "## Dataset and settings",
                 f"The sample was selected with seed {run['dataset']['selection_seed']} and is listed "
@@ -45,7 +47,7 @@ def render(snapshot, review_notes=""):
                 f"Settings: confidence **{settings['confidence']}**, image size "
                 f"**{settings['image_size']}**, NMS IoU **{settings['nms_iou']}**, max detections "
                 f"**{settings['max_det']}**, device **{settings['device']}**. "
-                "Both models use the same images and settings, without retraining or augmentation.",
+                "All models use the same images and settings, without retraining or augmentation.",
                 "## Image-level damage presence",
                 "An image is positive if it contains any target damage. This counts damage presence; "
                 "a true positive can still have the wrong category or box location.",
@@ -86,7 +88,7 @@ def render(snapshot, review_notes=""):
             ap_class_rows.append([names[name], label, percent(ap["ap50"]), percent(ap["ap50_95"])])
     sections += [table(["Model", "Class", "AP50", "AP50-95"], ap_class_rows),
                  "## Running the experiment",
-                 "Use Python 3.12, install `requirements-evaluation.txt`, and place both model "
+                 "Use Python 3.12, install `requirements-evaluation.txt`, and place the model "
                  "weights in the project root. Then run:",
                  "```powershell\npython prepare_evaluation.py\npython run_evaluation.py\n```",
                  "Skip preparation if the images and labels are already present. Results are saved "
@@ -118,7 +120,7 @@ def render(snapshot, review_notes=""):
                  "The mirror's labelled test split was re-split from original training images and may "
                  "overlap the models' training data. The sample is also small and deliberately selected. "
                  "These results therefore cannot establish performance on unseen roads or a reliable "
-                 "ranking of the two models. `normal` means no official annotation for the target "
+                 "ranking of the models. `normal` means no official annotation for the target "
                  "classes; the road may still contain unlabelled damage.",
                  "An independent test set needs images from separate sources, reviewed class and box "
                  "labels, and a held-out split that is not used for tuning."]

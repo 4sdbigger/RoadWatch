@@ -1,5 +1,6 @@
 import importlib
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -41,10 +42,54 @@ class ImageDetectionTests(unittest.TestCase):
             self.assertEqual(report["processed_images"], 2)
             self.assertEqual(report["counts"], {"pothole": 1, "alligator_crack": 0})
             self.assertEqual(report["results"][1]["detections"], [])
-            self.assertEqual({p.name for p in output.iterdir()}, {"road.JPG_detected.jpg", "road.png_detected.jpg"})
+            run_dir = Path(report["output_dir"])
+            self.assertEqual(run_dir.parent, output)
+            self.assertEqual({p.name for p in run_dir.iterdir()},
+                             {"road.JPG_detected.jpg", "road.png_detected.jpg", "detections.json"})
+            saved = json.loads((run_dir / "detections.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved, report)
+            self.assertEqual(saved["status"], "completed")
+            self.assertEqual(saved["settings"], {"conf": .4, "imgsz": 640, "iou": .7, "device": "cpu"})
+            self.assertEqual(saved["results"][0]["detections"][0],
+                             {"category": "pothole", "confidence": .8, "bbox_xyxy": [1, 2, 10, 20]})
             self.assertEqual(callback.call_count, 2)
             self.assertEqual(model.call_args_list[0].kwargs,
                              {"conf": .4, "imgsz": 640, "iou": .7, "device": "cpu", "verbose": False})
+
+            original_files = {p.name: p.read_bytes() for p in run_dir.iterdir()}
+            model.side_effect = [[empty], [empty]]
+            with patch.dict(sys.modules, {"ultralytics": SimpleNamespace(YOLO=constructor)}):
+                repeated = detect.detect_images(model_path, images, output, conf=.9)
+            self.assertNotEqual(repeated["output_dir"], report["output_dir"])
+            self.assertEqual(repeated["counts"]["pothole"], 0)
+            self.assertEqual({p.name: p.read_bytes() for p in run_dir.iterdir()}, original_files)
+            self.assertEqual(len(list(output.iterdir())), 2)
+
+    def test_failed_or_interrupted_runs_preserve_completed_image_results(self):
+        for error, status in ((RuntimeError("Inference failed"), "failed"),
+                              (KeyboardInterrupt(), "interrupted")):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                images = root / "images"
+                images.mkdir()
+                for name in ("1.jpg", "2.jpg"):
+                    (images / name).write_bytes(b"fixture")
+                weights = root / "weights.pt"
+                weights.write_bytes(b"fixture weights")
+                result = Mock(boxes=[])
+                result.save.side_effect = lambda filename: Path(filename).write_bytes(b"image")
+                model = Mock(names={0: "pothole"}, side_effect=[[result], error])
+                with patch.dict(sys.modules, {"ultralytics": SimpleNamespace(YOLO=Mock(return_value=model))}):
+                    with self.assertRaises(type(error)):
+                        detect.detect_images(weights, images, root / "output")
+                saved_path = next((root / "output").glob("*/detections.json"))
+                saved = json.loads(saved_path.read_text(encoding="utf-8"))
+                self.assertEqual(saved["status"], status)
+                self.assertEqual(saved["input_images"], 2)
+                self.assertEqual(saved["processed_images"], 1)
+                self.assertEqual(saved["results"][0]["image"], "1.jpg")
+                self.assertEqual(saved["counts"], {"pothole": 0})
+                self.assertIn(type(error).__name__, saved["error"])
 
     def test_bad_inputs_report_the_actual_path_before_loading_a_model(self):
         with tempfile.TemporaryDirectory() as folder:
