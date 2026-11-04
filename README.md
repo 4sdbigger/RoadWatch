@@ -54,6 +54,19 @@ Keep the filenames exactly as listed above, without download suffixes such as ` 
 
 ## 4. Image Detection
 
+### Local web interface
+
+RoadWatch also has a local browser interface for image and video detection and the saved three-model evaluation. After installing the dependencies above, start it from the project directory:
+
+```powershell
+.\.venv\Scripts\python.exe web_app.py
+```
+
+Open `http://127.0.0.1:8000` in your browser. Choose a JPG, PNG, MP4, AVI or MOV file (up to 200 MB), a model, and detection settings. Image results show annotated photos and candidate counts. Video results show per-track screenshots and confirmed track counts. The interface uses the existing `detect.py` and `detect_video.py` scripts; it does not change their model logic. It reads the saved evaluation from `evaluation/results.json` without rerunning the models.
+
+Place the selected `.pt` weight in the project root before starting an analysis. The evaluation page remains available without weights. Uploads and generated results stay under the ignored `outputs/` directory on this computer. The server listens only on `127.0.0.1` and is intended for local use.
+
+
 The commands below use the included `australia_test/` images. JPG, JPEG and PNG files are supported; subdirectories are not scanned. If `--images-dir` is omitted, the script uses `test_images/`, which must be prepared first.
 
 **Run detection using YOLOv8s:**

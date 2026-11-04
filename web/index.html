@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoadWatch | Road damage review</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="RoadWatch home"><span class="brand-mark">R<span></span></span><span>ROAD<span class="brand-light">WATCH</span><small>ROAD INTELLIGENCE</small></span></a>
+      <div class="workspace-label">WORKSPACE <span>LOCAL PROTOTYPE</span></div>
+      <nav aria-label="Main navigation">
+        <a href="#overview" class="nav-link active" data-section="overview"><span>◫</span> Overview</a>
+        <a href="#analysis" class="nav-link" data-section="analysis"><span>⌕</span> New analysis</a>
+        <a href="#evaluation" class="nav-link" data-section="evaluation"><span>▥</span> Model evaluation</a>
+      </nav>
+      <div class="sidebar-bottom"><span class="online-dot"></span> Running locally <small>Human review remains essential</small></div>
+    </aside>
+
+    <main>
+      <header class="topbar"><span>RoadWatch <span class="crumb">/</span> <strong id="page-name">Overview</strong></span><span class="topbar-right"><span class="status-dot"></span> SYSTEM READY <span class="avatar">G02</span></span></header>
+
+      <section id="overview" class="page active">
+        <div class="page-intro"><div><div class="eyebrow">ROAD DAMAGE DETECTION PLATFORM</div><h1>See the road more clearly<span class="accent">.</span></h1><p>Review road imagery, surface possible damage, and make informed decisions with human oversight.</p></div><a class="primary-button" href="#analysis">Analyze media <span>↗</span></a></div>
+        <div class="hero"><div><div class="hero-kicker"><span class="pulse"></span> YOUR WORKSPACE IS READY</div><h2>Turn road imagery into<br>actionable observations.</h2><p>Upload a photo or video to identify possible cracks and potholes. Every detection is a candidate for review, not a confirmed defect.</p><a href="#analysis" class="hero-link">Start a new analysis <span>→</span></a></div><div class="road-art" aria-hidden="true"><div class="road-line one"></div><div class="road-line two"></div><div class="target-box"><i></i><i></i><i></i><i></i><span>POTENTIAL DAMAGE</span></div></div></div>
+        <div class="section-heading"><div><div class="eyebrow">AT A GLANCE</div><h2>Current model evaluation</h2></div><a href="#evaluation">View full comparison →</a></div>
+        <div class="stats" id="overview-stats"><div class="stat skeleton"></div><div class="stat skeleton"></div><div class="stat skeleton"></div><div class="stat skeleton"></div></div>
+        <div class="bottom-grid"><div class="panel"><div class="panel-head"><div><div class="eyebrow">DETECTION</div><h3>What RoadWatch looks for</h3></div></div><div class="class-grid"><div><span class="class-icon">╱</span><strong>Longitudinal cracks</strong><small>Along the road</small></div><div><span class="class-icon">—</span><strong>Transverse cracks</strong><small>Across the road</small></div><div><span class="class-icon">⌁</span><strong>Alligator cracks</strong><small>Interconnected patterns</small></div><div><span class="class-icon">◌</span><strong>Potholes</strong><small>Road surface depressions</small></div></div></div><div class="panel note-panel"><div class="eyebrow">IMPORTANT CONTEXT</div><h3>Built for review, not automatic decisions.</h3><p>Results can contain false alarms and missed damage. The 48-image RDD2022 evaluation is small and may overlap model training data.</p><span class="note-line"></span><small>Always inspect the original image before acting.</small></div></div>
+        <div class="section-heading"><div><div class="eyebrow">INCLUDED IN THE REPOSITORY</div><h2>Sample road imagery</h2></div><span class="muted">Unlabelled examples · not accuracy evidence</span></div><div id="sample-grid" class="sample-grid"></div>
+      </section>
+
+      <section id="analysis" class="page">
+        <div class="page-intro compact"><div><div class="eyebrow">NEW ANALYSIS</div><h1>Inspect road media<span class="accent">.</span></h1><p>Run one of the available local models on a photo or video.</p></div></div>
+        <div class="analysis-grid"><form id="analysis-form" class="panel form-panel"><div class="step-label"><span>01</span> INPUT MEDIA</div><label class="drop-zone" id="drop-zone"><input id="file" name="file" type="file" accept=".jpg,.jpeg,.png,.mp4,.avi,.mov" required><span class="upload-icon">↥</span><strong>Drop a file here or browse</strong><small>JPG, PNG, MP4, AVI or MOV · Max 200 MB</small><span id="file-name" class="selected-file"></span></label><div class="step-label"><span>02</span> MODEL & SETTINGS</div><label class="field">Detection model<select id="model" name="model"></select></label><div class="field-row"><label class="field">Confidence threshold<input name="conf" type="number" min="0.01" max="1" step="0.01" value="0.25" required></label><label class="field">Image size<input name="imgsz" type="number" min="32" max="2048" step="32" value="640" required></label></div><label class="field">NMS IoU threshold<input name="iou" type="number" min="0.01" max="1" step="0.01" value="0.7" required></label><button id="run-button" class="primary-button wide" type="submit">Run analysis <span>→</span></button><p class="form-hint" id="model-hint"></p></form><div class="panel result-panel"><div class="step-label"><span>03</span> RESULTS</div><div id="result-empty" class="empty-state"><div class="empty-graphic">⌕</div><h3>Ready when you are</h3><p>Upload a road photo or video to see candidate detections and their confidence scores here.</p></div><div id="result-status" class="result-status" role="status" hidden></div><div id="result-content" hidden></div></div></div>
+      </section>
+
+      <section id="evaluation" class="page"><div class="page-intro compact"><div><div class="eyebrow">MODEL EVALUATION</div><h1>Compare the evidence<span class="accent">.</span></h1><p>Saved results from the 48-image RDD2022 sample using official XML annotations.</p></div></div><div class="evaluation-banner"><strong>Evaluation context</strong><span>Image-level scores describe whether damage appears in an image. Box-level scores also require the correct class and location at IoU ≥ 0.5. This sample is not an independent test set.</span></div><div class="section-heading"><div><div class="eyebrow">MODEL COMPARISON</div><h2>Three pretrained detectors</h2></div><span class="muted" id="eval-date"></span></div><div class="table-wrap panel"><table><thead><tr><th>MODEL</th><th>IMAGE F1</th><th>BOX F1</th><th>mAP50</th><th>BOX TP / FP / FN</th></tr></thead><tbody id="evaluation-table"></tbody></table></div><div class="bottom-grid eval-bottom"><div class="panel"><div class="eyebrow">HOW TO READ THIS</div><h3>Scores answer different questions.</h3><p>Image F1 checks whether any target damage appears. Box F1 matches same-class predictions to official boxes. mAP50 summarizes detection quality across confidence thresholds.</p></div><div class="panel note-panel"><div class="eyebrow">LIMITATION</div><h3>A promising baseline, not a field claim.</h3><p>Lighting and perspective can cause false positives or misses. Review each candidate against the original image; test on independent, manually reviewed road photos before deployment.</p></div></div></section>
+    </main>
+  </div>
+</body>
+</html>
