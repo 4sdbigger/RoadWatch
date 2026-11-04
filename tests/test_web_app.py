@@ -41,7 +41,10 @@ class WebAppTests(unittest.TestCase):
         status, html = self.request("GET", "/")
         self.assertEqual(status, 200)
         self.assertIn(b"RoadWatch", html)
-        self.assertEqual(self.request("GET", "/styles.css")[0], 200)
+        style_status, styles = self.request("GET", "/styles.css")
+        self.assertEqual(style_status, 200)
+        self.assertIn(b".page.active", styles)
+        self.assertIn(b".analysis-grid", styles)
         self.assertEqual(self.request("GET", "/samples/1.jpg")[0], 200)
         self.assertEqual(self.request("GET", "/api/jobs/" + "0" * 32)[0], 404)
 
