@@ -1,7 +1,7 @@
 {
-  "sample_id": "rdd2022-48-seed20260928",
+  "sample_id": "rdd2022-100-expanded20261109",
   "selection_seed": 20260928,
-  "selection_origin": "Original 2026-09-28 predictions.csv; fixed image identities, not a new random sample",
+  "selection_origin": "Original 48 images retained unchanged; 52 distinct additional images sampled from the same pinned mirror test split, excluding the original images, with expansion seed 20261109. Additional sampling uses 26 mirror-negative images and 26 selected round-robin across the four mirror damage classes, balancing countries within the added subset. Official VOC XML supplies all evaluation labels and boxes; the final official positive/negative counts can differ from the mirror quotas.",
   "dataset": "dronefreak/RDD2022",
   "revision": "72b01f94c2e5bfe430861afd73995f2d412b8855",
   "split": "test",
@@ -297,7 +297,324 @@
       "scene": "China_Drone",
       "mirror_labels": "alligator_crack",
       "sha256": "9ddcfc09eac4d30c7a50e93644a62b66e2a575ae7c6b8d1e2f2c084a649ddea5"
+    },
+    {
+      "image": "Norway_001300.jpg",
+      "scene": "Norway",
+      "mirror_labels": "alligator_crack;longitudinal_crack",
+      "sha256": "7769460dba1a3c422969551311089049f11c3ad065e2d2071e36c9a425fd8ce7"
+    },
+    {
+      "image": "China_MotorBike_001015.jpg",
+      "scene": "China_MotorBike",
+      "mirror_labels": "normal",
+      "sha256": "8877cc545065f0e01095dbe1854710bc2ba8b32c3168ec16d8774e36ace44d41"
+    },
+    {
+      "image": "United_States_004272.jpg",
+      "scene": "United_States",
+      "mirror_labels": "longitudinal_crack;transverse_crack",
+      "sha256": "d841ff1aabc4cf417ab975b6e9cc0601df1b8738161fc0c15a9e7b215b391d26"
+    },
+    {
+      "image": "China_MotorBike_000106.jpg",
+      "scene": "China_MotorBike",
+      "mirror_labels": "longitudinal_crack",
+      "sha256": "0a4e8446980f37048f9e872bc48bf7518cf59771768b896cee2eea5ac224013b"
+    },
+    {
+      "image": "India_001964.jpg",
+      "scene": "India",
+      "mirror_labels": "normal",
+      "sha256": "325a94a549c92cde5e21b51c3c50723c4ad8e5b27195a2bb96be33f282b1fba0"
+    },
+    {
+      "image": "Norway_003666.jpg",
+      "scene": "Norway",
+      "mirror_labels": "normal",
+      "sha256": "834dc8e1a29ed9a7cbbd2535fcfb080ee71eba1390b05d33590ca91b79fec8aa"
+    },
+    {
+      "image": "Japan_010343.jpg",
+      "scene": "Japan",
+      "mirror_labels": "pothole",
+      "sha256": "75ed201669c5b75179fb4d149593a8a3e180e04697f688c208c20a37c45a790d"
+    },
+    {
+      "image": "Czech_000165.jpg",
+      "scene": "Czech",
+      "mirror_labels": "normal",
+      "sha256": "82f02391428fdeedc1f93cdbf26f35b736d1321334c017b72173dfe753095584"
+    },
+    {
+      "image": "United_States_001247.jpg",
+      "scene": "United_States",
+      "mirror_labels": "alligator_crack;longitudinal_crack;transverse_crack",
+      "sha256": "b7b29838d97f7934a8347c2477aa6acac9a48dddf92894fae0984369dcf023cf"
+    },
+    {
+      "image": "India_000282.jpg",
+      "scene": "India",
+      "mirror_labels": "normal",
+      "sha256": "1fa5e12d95685a706701e6c5078dff450b81548ecf2927a1034c2d476dbf37ee"
+    },
+    {
+      "image": "Japan_011072.jpg",
+      "scene": "Japan",
+      "mirror_labels": "normal",
+      "sha256": "db27bc2620f736e3ae2ad214104391db9fa7277fffa07dc30346a62730ac2e20"
+    },
+    {
+      "image": "China_Drone_002041.jpg",
+      "scene": "China_Drone",
+      "mirror_labels": "normal",
+      "sha256": "c313bb93b906a77f6d19cea46e4fee47d2e8de50a3b630751f753a28a4879887"
+    },
+    {
+      "image": "Japan_003398.jpg",
+      "scene": "Japan",
+      "mirror_labels": "alligator_crack;pothole",
+      "sha256": "8222a0cdd82539fe4fa91694ddb5cdd48fc48fb5a9819a0a5af9c28b2c183370"
+    },
+    {
+      "image": "Norway_004957.jpg",
+      "scene": "Norway",
+      "mirror_labels": "normal",
+      "sha256": "38d30bdf27abe12e34ec4557075f36124acd5c05cda549c273821de0c3e72289"
+    },
+    {
+      "image": "Japan_010827.jpg",
+      "scene": "Japan",
+      "mirror_labels": "normal",
+      "sha256": "4eeb6875b3d1e619904da0673f91fd626939d3649695a14c35af69238a9d3adc"
+    },
+    {
+      "image": "India_006507.jpg",
+      "scene": "India",
+      "mirror_labels": "normal",
+      "sha256": "7c3a6b5e5d3c8652592e5279e15ddd44283fc6a05bd329155be36f8124913c36"
+    },
+    {
+      "image": "China_Drone_002276.jpg",
+      "scene": "China_Drone",
+      "mirror_labels": "transverse_crack",
+      "sha256": "662677cac338ed3f619cd5ba1f15bf366028b2d1c626fdd1a97da5257aab04cd"
+    },
+    {
+      "image": "China_MotorBike_000296.jpg",
+      "scene": "China_MotorBike",
+      "mirror_labels": "alligator_crack;longitudinal_crack;pothole;transverse_crack",
+      "sha256": "8ae603589d31f2a8eee4b850970e70ace6690b51b59751b508c0cfee9de2e3cb"
+    },
+    {
+      "image": "Japan_002156.jpg",
+      "scene": "Japan",
+      "mirror_labels": "normal",
+      "sha256": "8bd5b4b9c3f9cd7686c6ced0127bd305ae744e431e238e37b468fc38f6f5522d"
+    },
+    {
+      "image": "Norway_002748.jpg",
+      "scene": "Norway",
+      "mirror_labels": "normal",
+      "sha256": "29e330c0f3913ce886178462b8c0270f2cec81f9b3702bd213cbc01a0ffad42c"
+    },
+    {
+      "image": "Czech_001247.jpg",
+      "scene": "Czech",
+      "mirror_labels": "alligator_crack",
+      "sha256": "40c2594f5b6da51e313410f9f9c8076389fdcf00123bd4082ed71346817f37c8"
+    },
+    {
+      "image": "United_States_000857.jpg",
+      "scene": "United_States",
+      "mirror_labels": "longitudinal_crack",
+      "sha256": "870ccf9e7aab4bd4f276b8a352bab60e1bf864082fa5f3cc752f0e4af01a367d"
+    },
+    {
+      "image": "China_MotorBike_000092.jpg",
+      "scene": "China_MotorBike",
+      "mirror_labels": "longitudinal_crack;transverse_crack",
+      "sha256": "c0233710cb5b484b5fca7ed6e855bf9c16ac401ee36ab847f38ec13a251dab1d"
+    },
+    {
+      "image": "United_States_001098.jpg",
+      "scene": "United_States",
+      "mirror_labels": "longitudinal_crack;transverse_crack",
+      "sha256": "c1272bcd95ee920966dc8f5071946944fe7178a4655b0e30e52ce4aacd360485"
+    },
+    {
+      "image": "United_States_004068.jpg",
+      "scene": "United_States",
+      "mirror_labels": "alligator_crack;transverse_crack",
+      "sha256": "26f8320f82e45b885842f5853d60c96900e23dd7f87638d82636a0238fbb0913"
+    },
+    {
+      "image": "India_001590.jpg",
+      "scene": "India",
+      "mirror_labels": "alligator_crack;longitudinal_crack",
+      "sha256": "7cbdde20d7411cb3b3f4b6384108421572c9335f9308dc416bb8b461d3b0f5bb"
+    },
+    {
+      "image": "Norway_001927.jpg",
+      "scene": "Norway",
+      "mirror_labels": "normal",
+      "sha256": "0a222f842089c8f445c42bbfc18560c8e87622685ac3f42e412e6f93ae520884"
+    },
+    {
+      "image": "Norway_000716.jpg",
+      "scene": "Norway",
+      "mirror_labels": "longitudinal_crack",
+      "sha256": "ac4684f3e3db2d4ce8646055fa1cf7e3320847991868cc0f52f2e20c0921dc17"
+    },
+    {
+      "image": "Czech_001278.jpg",
+      "scene": "Czech",
+      "mirror_labels": "alligator_crack",
+      "sha256": "c756995ea74523ed5df10bdec4e041fa60767889c9f97e4779d2b5287d735463"
+    },
+    {
+      "image": "India_006337.jpg",
+      "scene": "India",
+      "mirror_labels": "pothole",
+      "sha256": "c414bc2184f553e177b5b4bc0eb261989661d2adab5fc970fe776c2695d0fd51"
+    },
+    {
+      "image": "Japan_010656.jpg",
+      "scene": "Japan",
+      "mirror_labels": "longitudinal_crack;pothole;transverse_crack",
+      "sha256": "131c07891fbcb671babbfc6c579e2f2eaddc1c425bdda01cb6d5a7ff7b0af7d0"
+    },
+    {
+      "image": "Czech_001031.jpg",
+      "scene": "Czech",
+      "mirror_labels": "normal",
+      "sha256": "3a50e054f54c5c279355a1bdbf7d590b1b5c2adef28c37d5ee1e58e5d2e78280"
+    },
+    {
+      "image": "United_States_001936.jpg",
+      "scene": "United_States",
+      "mirror_labels": "longitudinal_crack;transverse_crack",
+      "sha256": "29ac24f49eecc89b0099c1ef222bc987430859227b4720b1b77c563617186736"
+    },
+    {
+      "image": "China_MotorBike_000841.jpg",
+      "scene": "China_MotorBike",
+      "mirror_labels": "normal",
+      "sha256": "ed444a63a7f1cd457065b764f3a3681ad9bd4c6895a15f43760744e22140b3c9"
+    },
+    {
+      "image": "China_Drone_000896.jpg",
+      "scene": "China_Drone",
+      "mirror_labels": "pothole",
+      "sha256": "61c2f9e72c03f37894b65ce5eb2dfe787e0310330d4587b9a74846853c785bd4"
+    },
+    {
+      "image": "Norway_007194.jpg",
+      "scene": "Norway",
+      "mirror_labels": "normal",
+      "sha256": "3c085865ff54788ee6e50cd69f6e45ed79d0fa9b4cc5e7268b4723e4c698b834"
+    },
+    {
+      "image": "United_States_002665.jpg",
+      "scene": "United_States",
+      "mirror_labels": "longitudinal_crack",
+      "sha256": "7c23d2fa4252731d58755b662cb9947ccade366eacb5380705de5a2f7f3fc8e2"
+    },
+    {
+      "image": "Japan_006138.jpg",
+      "scene": "Japan",
+      "mirror_labels": "pothole",
+      "sha256": "f26d825b68ea89d1da17cbafeb2df4cffd1e997656efff94085772591d23cf65"
+    },
+    {
+      "image": "United_States_003100.jpg",
+      "scene": "United_States",
+      "mirror_labels": "alligator_crack;transverse_crack",
+      "sha256": "bf6fdbc144d4c5bdfff2f1b4dfc3b1a8744d78d34ff99da50093bfef4a3fa06d"
+    },
+    {
+      "image": "China_Drone_000451.jpg",
+      "scene": "China_Drone",
+      "mirror_labels": "normal",
+      "sha256": "0d8e2e6719e7ff4fd262324e38010ba504374428a1173d1da496a18e43dad2ba"
+    },
+    {
+      "image": "China_Drone_002129.jpg",
+      "scene": "China_Drone",
+      "mirror_labels": "pothole",
+      "sha256": "607fd0c0e23f60f412f2b0fa39c71bad1f4b3d6ff51cc42dcb28666413d5a19e"
+    },
+    {
+      "image": "Czech_001293.jpg",
+      "scene": "Czech",
+      "mirror_labels": "normal",
+      "sha256": "39c981c5c280d041270b3f827bb2d5dbce4656d91fef9d61bbcafd82e262b778"
+    },
+    {
+      "image": "India_003239.jpg",
+      "scene": "India",
+      "mirror_labels": "normal",
+      "sha256": "5dc9393db40268e2994d1fa9cfbb00b60b85315f800b425fa57ccdef3e3a945e"
+    },
+    {
+      "image": "China_Drone_001366.jpg",
+      "scene": "China_Drone",
+      "mirror_labels": "transverse_crack",
+      "sha256": "ae6265af2b65c8eef88a97cf1b05e4d39c60c9c9c95c47e66603b208d0debd35"
+    },
+    {
+      "image": "Japan_005245.jpg",
+      "scene": "Japan",
+      "mirror_labels": "normal",
+      "sha256": "fefb872af6868db7cbff4cc8f771eff040ce04ffe6f70e902f74979cfd3eccfc"
+    },
+    {
+      "image": "India_000627.jpg",
+      "scene": "India",
+      "mirror_labels": "normal",
+      "sha256": "c15e703d3e773ee35ffa67740f980ba8af42267b3919c152d90f55610cdfe07b"
+    },
+    {
+      "image": "Czech_003282.jpg",
+      "scene": "Czech",
+      "mirror_labels": "normal",
+      "sha256": "34df6fb46b34c141f0f9f3798ee4cc59703cbabc24cced40fa3c1586c289639f"
+    },
+    {
+      "image": "China_MotorBike_000786.jpg",
+      "scene": "China_MotorBike",
+      "mirror_labels": "normal",
+      "sha256": "ad90c28e56585a0f7cba912f203ae137cf806ace8ba099ada6338c4a37e643cb"
+    },
+    {
+      "image": "China_MotorBike_001188.jpg",
+      "scene": "China_MotorBike",
+      "mirror_labels": "longitudinal_crack",
+      "sha256": "1e1a189a0a39f316bb2f97ac89631b6805ad4813abbf7fb5c3e223450679c3b0"
+    },
+    {
+      "image": "China_Drone_001555.jpg",
+      "scene": "China_Drone",
+      "mirror_labels": "normal",
+      "sha256": "525af07a721e014db051a4519f5ac940add27253093349c638ff2abcf909f7a4"
+    },
+    {
+      "image": "China_MotorBike_001217.jpg",
+      "scene": "China_MotorBike",
+      "mirror_labels": "normal",
+      "sha256": "690057954727853bd2cc1f366c405a199a50e94adb6c0575ba82bcb0751c109a"
+    },
+    {
+      "image": "Czech_000709.jpg",
+      "scene": "Czech",
+      "mirror_labels": "normal",
+      "sha256": "2dce72ebf1e642c7ca1b74e6f7ca58dd6d526acdbaca7c7ae7f07e4270ab98a6"
     }
   ],
-  "official_annotations_sha256": "1811a25ed3fac2eb6f9e728da3ee3bd66709d7ddbe346575dea9c4c6fb017e3c"
+  "parent_sample_id": "rdd2022-48-seed20260928",
+  "parent_selection_sha256": "8b2bd4c40db6796ee69bf807afca4977a4f5a176f04633e0c579ea8c91b5c0eb",
+  "expansion_seed": 20261109,
+  "expansion_date": "2026-11-09",
+  "expansion_metadata_sha256": "82b930dd7848f41599d8ab1642f863e4043d36813c8588e24f0ce583e8369b5a",
+  "official_annotations_sha256": "932b82adbb463db513fff2125bcff83948058e27db4f7c0bd6ffcdb9bbb1a2c2"
 }

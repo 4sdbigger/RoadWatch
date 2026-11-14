@@ -49,7 +49,7 @@ All three models were trained on RDD2022. The full comparison uses all three wei
 Keep the filenames exactly as listed above, without download suffixes such as ` (1)`.
 
 - `australia_test/` contains 12 sample images included in the repository. These can be used for a first run; they have no ground-truth labels for scoring accuracy.
-- `test_images/` is the separate 48-image evaluation set. It is downloaded by `prepare_evaluation.py` in Section 5 and is not included in Git.
+- `test_images/` is the separate 100-image evaluation set. It is downloaded by `prepare_evaluation.py` in Section 5 and is not included in Git.
 - For video detection, supply a local video such as `test.mp4`. Videos are not included in the repository.
 
 ## 4. Image Detection
@@ -128,7 +128,7 @@ print(report["output_dir"])
 
 ## 5. Model Evaluation
 
-The comparison uses 48 RDD2022 images with labels from the official VOC XML. Results and limitations are in [EVALUATION.md](EVALUATION.md).
+The comparison uses 100 RDD2022 images with labels from the official VOC XML. The original 48 images are retained, with 52 additional images selected using seed `20261109`. Results and limitations are in [EVALUATION.md](EVALUATION.md). The earlier 48-image selection, scores and report are preserved in `evaluation/history/rdd2022-48-seed20260928/`.
 
 ### 5.1 Prepare the Images
 
@@ -145,6 +145,13 @@ After installing the dependencies in Section 2, download the evaluation data:
 - `test_images/provenance.json`: data versions and checksums.
 
 Skip this command if the data is already prepared. Existing annotation files are not overwritten.
+
+If you previously downloaded the 48-image selection, restore the expanded selection into a fresh folder and pass its annotations to the evaluator:
+
+```powershell
+.\.venv\Scripts\python.exe prepare_evaluation.py --output-dir test_images/expanded100
+.\.venv\Scripts\python.exe run_evaluation.py --manifest test_images/expanded100/labels.csv --annotations test_images/expanded100/official_annotations.csv
+```
 
 ### 5.2 Run the Comparison
 
@@ -283,7 +290,7 @@ These check image output handling, evaluation calculations and video counting/re
 
 - Lighting, viewing angle and image quality can cause false positives and missed damage.
 - Tracking reduces repeated counts, but a lost track can receive a new ID. Static-shot relinking is only suitable for fixed-camera sections without scene cuts.
-- The 48-image evaluation is small and may overlap with model training data. An independent, manually reviewed test set is still needed.
+- The 100-image evaluation is small and may overlap with model training data. An independent, manually reviewed test set is still needed.
 
 ## 9. Project Information
 

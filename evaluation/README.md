@@ -1,9 +1,16 @@
 # Evaluation files
 
-`sample.json` lists the 48 evaluation images, mirror labels, data versions and
+`sample.json` lists the 100 evaluation images, mirror labels, data versions and
 checksums. `results.json` contains the evaluation results and settings.
 `REVIEW_NOTES.md` contains observations from image review. Images, official box
 annotations and model weights are stored locally.
+
+The selection retains the original 48 images and adds 52 distinct images from
+the same pinned mirror test split, using expansion seed `20261109`. Sampling
+details are recorded in `sample.json`; all scores use official VOC labels.
+The earlier selection, results and report are in
+`history/rdd2022-48-seed20260928/`. Increasing the sample size does not make this
+an independent test set.
 
 Image selections and mirror labels are derived from dronefreak/RDD2022 and the
 RDD2022 dataset by Deeksha Arya, Hiroya Maeda, Sanjay Kumar Ghosh, Durga Toshniwal,

@@ -71,6 +71,39 @@ class ReproducibilityTests(unittest.TestCase):
     def test_report_rounding_ignores_binary_float_noise(self):
         self.assertEqual(percent(.9374999999999999), "93.8%")
 
+    def test_report_uses_evaluated_image_count(self):
+        path = Path(__file__).resolve().parents[1] / "evaluation/results.json"
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+        for summary in snapshot["image_level"]["models"]:
+            summary.update(images=100, damaged_images=73, normal_images=27)
+        report = render(snapshot)
+        self.assertIn("evaluated on 100 images", report)
+        self.assertIn("Of the 100 images, 73 contain a target annotation and 27 do not", report)
+        self.assertNotIn("Of the 48 images", report)
+
+    def test_report_preserves_expanded_sample_provenance(self):
+        path = Path(__file__).resolve().parents[1] / "evaluation/results.json"
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+        origin = "Original 48 images retained; 52 additional images sampled from the remaining pool."
+        snapshot["run"]["dataset"].update(
+            selection_seed=20260928, expansion_seed=20261109,
+            parent_sample_id="original-48", selection_origin=origin)
+        report = render(snapshot)
+        self.assertIn("Selection origin: " + origin, report)
+        self.assertIn("Expansion seed: **20261109**", report)
+        self.assertIn("Parent sample: `original-48`", report)
+        self.assertIn("Selection seed: **20260928**", report)
+
+    def test_report_accepts_legacy_sample_without_expansion_metadata(self):
+        path = Path(__file__).resolve().parents[1] / "evaluation/results.json"
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+        for key in ("selection_origin", "expansion_seed", "parent_sample_id"):
+            snapshot["run"]["dataset"].pop(key, None)
+        report = render(snapshot)
+        self.assertNotIn("Selection origin:", report)
+        self.assertNotIn("Expansion seed:", report)
+        self.assertNotIn("Parent sample:", report)
+
     def test_report_includes_additional_models(self):
         path = Path(__file__).resolve().parents[1] / "evaluation/results.json"
         snapshot = json.loads(path.read_text(encoding="utf-8"))

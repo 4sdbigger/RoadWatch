@@ -2,7 +2,9 @@
 
 ## RDD2022
 
-The 48 evaluation images come from the labelled `test` split of the [dronefreak/RDD2022 mirror](https://huggingface.co/datasets/dronefreak/RDD2022). Labels and bounding boxes are taken from the VOC XML in the [official RDD2022 archive](https://figshare.com/articles/dataset/RDD2022_-_The_multi-national_Road_Damage_Dataset_released_through_CRDDC_2022/21431547).
+The 100 evaluation images come from the labelled `test` split of the [dronefreak/RDD2022 mirror](https://huggingface.co/datasets/dronefreak/RDD2022). Labels and bounding boxes are taken from the VOC XML in the [official RDD2022 archive](https://figshare.com/articles/dataset/RDD2022_-_The_multi-national_Road_Damage_Dataset_released_through_CRDDC_2022/21431547).
+
+The original 48 images are retained unchanged. On 9 November 2026, 52 distinct images were added from the same pinned revision using seed `20261109`, excluding the original selection. Additional sampling uses 26 mirror-negative images and 26 selected round-robin across the four mirror damage classes, balancing countries within the added subset. All final labels and boxes come from official XML, so final positive/negative counts can differ from the mirror quotas. The earlier selection and results are preserved in `evaluation/history/rdd2022-48-seed20260928/`.
 
 RDD2022 is credited to Deeksha Arya, Hiroya Maeda, Sanjay Kumar Ghosh, Durga Toshniwal, Yoshihide Sekimoto and the contributing institutions, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The image selection and mirror-label metadata in `evaluation/sample.json` use the same license. Changes consist of sampling, label conversion and checksums; annotated outputs also add detection overlays. The dataset authors do not endorse these results.
 

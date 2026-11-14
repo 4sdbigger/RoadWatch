@@ -1,12 +1,18 @@
 # RoadWatch Model Comparison
 
-Evaluation date: 2026-11-01 (Australia/Sydney).
+Evaluation date: 2026-11-09 (Australia/Sydney).
 
-YOLOv8s, YOLO12s, YOLO12m were evaluated on 48 images from RDD2022. Labels were checked against the official VOC annotations.
+YOLOv8s, YOLO12s, YOLO12m were evaluated on 100 images from RDD2022. Labels were checked against the official VOC annotations.
 
 ## Dataset and settings
 
-The sample was selected with seed 20260928 and is listed in `evaluation/sample.json`. Of the 48 images, 33 contain a target annotation and 15 do not. The four target classes are D00, D10, D20 and D40. The mirror and official labels differ on 17 images; all scores below use the official labels.
+Selection seed: **20260928**. The sample is listed in `evaluation/sample.json`. Of the 100 images, 64 contain a target annotation and 36 do not. The four target classes are D00, D10, D20 and D40. The mirror and official labels differ on 34 images; all scores below use the official labels.
+
+Selection origin: Original 48 images retained unchanged; 52 distinct additional images sampled from the same pinned mirror test split, excluding the original images, with expansion seed 20261109. Additional sampling uses 26 mirror-negative images and 26 selected round-robin across the four mirror damage classes, balancing countries within the added subset. Official VOC XML supplies all evaluation labels and boxes; the final official positive/negative counts can differ from the mirror quotas.
+
+Expansion seed: **20261109**.
+
+Parent sample: `rdd2022-48-seed20260928`.
 
 Settings: confidence **0.25**, image size **640**, NMS IoU **0.7**, max detections **300**, device **cpu**. All models use the same images and settings, without retraining or augmentation.
 
@@ -16,9 +22,9 @@ An image is positive if it contains any target damage. This counts damage presen
 
 | Model | TP | TN | FP | FN | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| YOLOv8s | 30 | 14 | 1 | 3 | 96.8% | 90.9% | 93.8% |
-| YOLO12s | 30 | 14 | 1 | 3 | 96.8% | 90.9% | 93.8% |
-| YOLO12m | 30 | 15 | 0 | 3 | 100.0% | 90.9% | 95.2% |
+| YOLOv8s | 59 | 33 | 3 | 5 | 95.2% | 92.2% | 93.7% |
+| YOLO12s | 58 | 34 | 2 | 6 | 96.7% | 90.6% | 93.5% |
+| YOLO12m | 60 | 35 | 1 | 4 | 98.4% | 93.8% | 96.0% |
 
 ## Image-level results by class
 
@@ -26,18 +32,18 @@ Each category is scored separately. Multiple boxes of one class in an image coun
 
 | Model | Class | TP | FP | FN | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| YOLOv8s | longitudinal_crack | 14 | 0 | 1 | 100.0% | 93.3% | 96.6% |
-| YOLOv8s | transverse_crack | 8 | 0 | 4 | 100.0% | 66.7% | 80.0% |
-| YOLOv8s | alligator_crack | 9 | 2 | 2 | 81.8% | 81.8% | 81.8% |
-| YOLOv8s | pothole | 12 | 0 | 2 | 100.0% | 85.7% | 92.3% |
-| YOLO12s | longitudinal_crack | 14 | 1 | 1 | 93.3% | 93.3% | 93.3% |
-| YOLO12s | transverse_crack | 8 | 0 | 4 | 100.0% | 66.7% | 80.0% |
-| YOLO12s | alligator_crack | 9 | 1 | 2 | 90.0% | 81.8% | 85.7% |
-| YOLO12s | pothole | 11 | 0 | 3 | 100.0% | 78.6% | 88.0% |
-| YOLO12m | longitudinal_crack | 14 | 0 | 1 | 100.0% | 93.3% | 96.6% |
-| YOLO12m | transverse_crack | 8 | 0 | 4 | 100.0% | 66.7% | 80.0% |
-| YOLO12m | alligator_crack | 9 | 0 | 2 | 100.0% | 81.8% | 90.0% |
-| YOLO12m | pothole | 12 | 0 | 2 | 100.0% | 85.7% | 92.3% |
+| YOLOv8s | longitudinal_crack | 27 | 2 | 2 | 93.1% | 93.1% | 93.1% |
+| YOLOv8s | transverse_crack | 19 | 2 | 4 | 90.5% | 82.6% | 86.4% |
+| YOLOv8s | alligator_crack | 15 | 4 | 5 | 78.9% | 75.0% | 76.9% |
+| YOLOv8s | pothole | 24 | 1 | 3 | 96.0% | 88.9% | 92.3% |
+| YOLO12s | longitudinal_crack | 26 | 2 | 3 | 92.9% | 89.7% | 91.2% |
+| YOLO12s | transverse_crack | 19 | 0 | 4 | 100.0% | 82.6% | 90.5% |
+| YOLO12s | alligator_crack | 15 | 3 | 5 | 83.3% | 75.0% | 78.9% |
+| YOLO12s | pothole | 22 | 0 | 5 | 100.0% | 81.5% | 89.8% |
+| YOLO12m | longitudinal_crack | 27 | 1 | 2 | 96.4% | 93.1% | 94.7% |
+| YOLO12m | transverse_crack | 19 | 0 | 4 | 100.0% | 82.6% | 90.5% |
+| YOLO12m | alligator_crack | 18 | 2 | 2 | 90.0% | 90.0% | 90.0% |
+| YOLO12m | pothole | 25 | 0 | 2 | 100.0% | 92.6% | 96.2% |
 
 ## Bounding-box results
 
@@ -45,9 +51,9 @@ A match requires the same class and IoU >= 0.5. Matching is one-to-one, greedily
 
 | Model | Matched | Extra | Missed | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- | --- |
-| YOLOv8s | 58 | 12 | 31 | 82.9% | 65.2% | 73.0% |
-| YOLO12s | 55 | 15 | 34 | 78.6% | 61.8% | 69.2% |
-| YOLO12m | 62 | 6 | 27 | 91.2% | 69.7% | 79.0% |
+| YOLOv8s | 115 | 28 | 48 | 80.4% | 70.6% | 75.2% |
+| YOLO12s | 112 | 27 | 51 | 80.6% | 68.7% | 74.2% |
+| YOLO12m | 124 | 19 | 39 | 86.7% | 76.1% | 81.0% |
 
 ## Average precision
 
@@ -55,24 +61,24 @@ AP is calculated with the Ultralytics validator at confidence 0.001. mAP50 uses 
 
 | Model | mAP50 | mAP50-95 |
 | --- | --- | --- |
-| YOLOv8s | 81.9% | 52.0% |
-| YOLO12s | 79.5% | 49.0% |
-| YOLO12m | 84.2% | 54.8% |
+| YOLOv8s | 84.1% | 54.3% |
+| YOLO12s | 81.1% | 50.3% |
+| YOLO12m | 85.4% | 56.4% |
 
 | Model | Class | AP50 | AP50-95 |
 | --- | --- | --- | --- |
-| YOLOv8s | longitudinal_crack | 69.8% | 44.2% |
-| YOLOv8s | transverse_crack | 80.8% | 37.4% |
-| YOLOv8s | alligator_crack | 92.8% | 69.3% |
-| YOLOv8s | pothole | 84.0% | 57.0% |
-| YOLO12s | longitudinal_crack | 64.1% | 40.5% |
-| YOLO12s | transverse_crack | 82.6% | 37.5% |
-| YOLO12s | alligator_crack | 83.7% | 62.5% |
-| YOLO12s | pothole | 87.8% | 55.4% |
-| YOLO12m | longitudinal_crack | 73.0% | 46.4% |
-| YOLO12m | transverse_crack | 83.2% | 40.9% |
-| YOLO12m | alligator_crack | 95.1% | 73.5% |
-| YOLO12m | pothole | 85.5% | 58.5% |
+| YOLOv8s | longitudinal_crack | 72.9% | 48.6% |
+| YOLOv8s | transverse_crack | 86.2% | 47.1% |
+| YOLOv8s | alligator_crack | 87.0% | 62.3% |
+| YOLOv8s | pothole | 90.3% | 59.1% |
+| YOLO12s | longitudinal_crack | 64.9% | 43.2% |
+| YOLO12s | transverse_crack | 89.1% | 46.2% |
+| YOLO12s | alligator_crack | 78.9% | 54.6% |
+| YOLO12s | pothole | 91.6% | 57.1% |
+| YOLO12m | longitudinal_crack | 74.9% | 49.9% |
+| YOLO12m | transverse_crack | 87.2% | 49.4% |
+| YOLO12m | alligator_crack | 87.1% | 64.0% |
+| YOLO12m | pothole | 92.5% | 62.3% |
 
 ## Running the experiment
 
@@ -102,14 +108,14 @@ Mirror revision: `72b01f94c2e5bfe430861afd73995f2d412b8855`. Official Figshare f
 
 | Input | SHA-256 |
 | --- | --- |
-| Selection | 8b2bd4c40db6796ee69bf807afca4977a4f5a176f04633e0c579ea8c91b5c0eb |
-| Corrected manifest | 42b03f9c8b76f5845a654e92fde926ae805b4de87822026a924f723a01968b0c |
-| Official annotation audit | 1811a25ed3fac2eb6f9e728da3ee3bd66709d7ddbe346575dea9c4c6fb017e3c |
+| Selection | 9c1b050112e242950314f60ea3cdf5ae6723aa518bc30565b58a5b9e357cf84c |
+| Corrected manifest | 41fd0b2bf8ad901d7fedf032e5d8dce3f41210487a66d72fd5fe18fe7efb6201 |
+| Official annotation audit | 932b82adbb463db513fff2125bcff83948058e27db4f7c0bd6ffcdb9bbb1a2c2 |
 | yolov8s_seed0_best.pt | 565aae6915e34e4f7f4c44dac0bdcf9fff21b83c4adc74cc97ca09cc31882ce8 |
 | yolo12s_seed0_best.pt | 138d3c738d53fdb9dd53297607bc612a4835c0554d3c1acb3f272d9987ee3cb3 |
 | yolo12m_seed0_best.pt | 3fe3eaf8fa8f9300d11286859f229aa61f151a06f11d334d654f716d6a63d57d |
 
-Python 3.12.9; Ultralytics 8.4.163; PyTorch 2.14.0+cpu. Run ID: `20261101T041954251685Z`. Full environment details are in `run.json`.
+Python 3.12.9; Ultralytics 8.4.163; PyTorch 2.14.0+cpu. Run ID: `20261109T124519331542Z`. Full environment details are in `run.json`.
 
 ## Limitations
 

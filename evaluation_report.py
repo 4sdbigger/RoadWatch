@@ -24,6 +24,14 @@ def render(snapshot, review_notes=""):
     box_models = snapshot["box_level"]["models"]
     map_models = snapshot["map"]["models"]
     settings = run["settings"]
+    dataset = run["dataset"]
+    selection_notes = []
+    if dataset.get("selection_origin"):
+        selection_notes.append(f"Selection origin: {dataset['selection_origin']}")
+    if dataset.get("expansion_seed") is not None:
+        selection_notes.append(f"Expansion seed: **{dataset['expansion_seed']}**.")
+    if dataset.get("parent_sample_id"):
+        selection_notes.append(f"Parent sample: `{dataset['parent_sample_id']}`.")
     display_names = {"yolov8s_seed0_best": "YOLOv8s", "yolo12s_seed0_best": "YOLO12s",
                      "yolo12m_seed0_best": "YOLO12m"}
     names = {s["model"]: display_names.get(s["model"], s["model"]) for s in summaries}
@@ -38,12 +46,14 @@ def render(snapshot, review_notes=""):
                 f"{model_names} were evaluated on {summaries[0]['images']} images from RDD2022. "
                 "Labels were checked against the official VOC annotations.",
                 "## Dataset and settings",
-                f"The sample was selected with seed {run['dataset']['selection_seed']} and is listed "
-                f"in `evaluation/sample.json`. Of the 48 images, {summaries[0]['damaged_images']} "
+                f"Selection seed: **{dataset['selection_seed']}**. The sample is listed "
+                f"in `evaluation/sample.json`. Of the {summaries[0]['images']} images, "
+                f"{summaries[0]['damaged_images']} "
                 f"contain a target annotation and {summaries[0]['normal_images']} do not. "
                 "The four target classes are D00, D10, D20 and D40. "
                 f"The mirror and official labels differ on {run['dataset']['changed_labels']} images; "
                 "all scores below use the official labels.",
+                *selection_notes,
                 f"Settings: confidence **{settings['confidence']}**, image size "
                 f"**{settings['image_size']}**, NMS IoU **{settings['nms_iou']}**, max detections "
                 f"**{settings['max_det']}**, device **{settings['device']}**. "

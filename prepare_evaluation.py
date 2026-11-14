@@ -1,4 +1,4 @@
-"""Download the 48 evaluation images and their official RDD2022 labels."""
+"""Download the fixed evaluation selection and its official RDD2022 labels."""
 
 import argparse
 import hashlib
