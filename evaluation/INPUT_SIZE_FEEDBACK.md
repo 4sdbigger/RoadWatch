@@ -1,0 +1,30 @@
+# Feedback on input size
+
+| Feedback ID | Decision | Reason | Owner | Due | Expected result |
+| --- | --- | --- | --- | --- | --- |
+| C1, T1 | Run YOLO12m on `Japan_012888.jpg` at input sizes 640 and 1280 with all other settings fixed. | The cause of the miss is unknown. Isolate input size first. | Jiamin runs and documents the comparison. | 17 November 2026 | Record whether either prediction matches the previously missed official pothole box under the same matching rule. |
+| C2 | Compare both input sizes on the same original 48-image RDD2022 baseline. Report the single-image case separately. | A result on one photo may not carry over to the rest of the dataset. | Yuxing runs both settings and logs the results. | 17 November 2026 | Compare missed detections, false positives and runtime side by side on the exact same images. |
+| L1 | Review misses, false positives and runtime together before selecting the default input size. | More detections may come with more false alarms or longer runtimes. | Jiamin and Yuxing record measurements and review the results together. | 19 November 2026 | Produce a side-by-side metrics table and decide whether to keep 640 or switch to 1280. |
+
+The 48-image baseline is listed in [the archived evaluation selection](history/rdd2022-48-seed20260928/sample.json).
+
+**Open question**  
+Will the findings hold on unseen road images outside the 48-image baseline?
+
+## C1/T1 result
+
+Run by Jiamin on 17 November 2026. YOLO12m (`yolo12m_seed0_best.pt`) on `Japan_012888.jpg` (540 x 540 pixels), with input size as the only change. Fixed settings: confidence 0.25, NMS IoU 0.7, max detections 300, CPU. Matching rule: same class, IoU >= 0.5, one-to-one, highest IoU first. The official annotation has 8 target boxes (7 pothole, 1 alligator crack).
+
+| Input size | Predictions | Matched | Missed | Extra | Previously missed pothole box | Time |
+| --- | --- | --- | --- | --- | --- | --- |
+| 640 | 7 | 7 | 1 | 0 | Not matched | about 0.3 s |
+| 1280 | 5 | 5 | 3 | 0 | Not matched | about 2.0 s |
+
+- The previously missed official pothole box is `[215, 227, 272, 258]`. Neither input size produced a pothole prediction that overlaps it.
+- At 1280 the model also missed the pothole box `[332, 387, 389, 540]` and the alligator-crack box `[1, 116, 351, 342]`, both of which it matched at 640. One matched pothole dropped from confidence 0.61 to 0.32.
+- The 640 predictions are identical to the earlier saved run for this image.
+- Times are from a single run on one image after a warm-up call, so they are only a rough guide.
+
+For this image, a larger input size did not recover the missed box and gave fewer matches. The image is smaller than both input sizes, so 1280 only upscales it. This is one image; C2 still needs to compare both sizes on the 48-image baseline before the default is chosen.
+
+Full predictions, annotated images and the script are in `outputs/mentor/input_size_c1/` (not tracked in Git).
