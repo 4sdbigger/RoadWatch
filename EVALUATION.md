@@ -20,15 +20,18 @@ Settings: confidence **0.25**, image size **640**, NMS IoU **0.7**, max detectio
 
 An image is positive if it contains any target damage. This counts damage presence; a true positive can still have the wrong category or box location.
 
+The always-damaged baseline marks every image as damaged without running a model. Its precision equals the share of damaged images, so a model must exceed it to show that it separates damaged from undamaged roads rather than reflecting the class balance of the sample.
+
 | Model | TP | TN | FP | FN | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | YOLOv8s | 59 | 33 | 3 | 5 | 95.2% | 92.2% | 93.7% |
 | YOLO12s | 58 | 34 | 2 | 6 | 96.7% | 90.6% | 93.5% |
 | YOLO12m | 60 | 35 | 1 | 4 | 98.4% | 93.8% | 96.0% |
+| Always-damaged baseline | 64 | 0 | 36 | 0 | 64.0% | 100.0% | 78.0% |
 
 ## Image-level results by class
 
-Each category is scored separately. Multiple boxes of one class in an image count as one positive case.
+Each category is scored separately. Multiple boxes of one class in an image count as one positive case. The always-present baseline marks every image as containing the class.
 
 | Model | Class | TP | FP | FN | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -44,6 +47,10 @@ Each category is scored separately. Multiple boxes of one class in an image coun
 | YOLO12m | transverse_crack | 19 | 0 | 4 | 100.0% | 82.6% | 90.5% |
 | YOLO12m | alligator_crack | 18 | 2 | 2 | 90.0% | 90.0% | 90.0% |
 | YOLO12m | pothole | 25 | 0 | 2 | 100.0% | 92.6% | 96.2% |
+| Always-present baseline | longitudinal_crack | 29 | 71 | 0 | 29.0% | 100.0% | 45.0% |
+| Always-present baseline | transverse_crack | 23 | 77 | 0 | 23.0% | 100.0% | 37.4% |
+| Always-present baseline | alligator_crack | 20 | 80 | 0 | 20.0% | 100.0% | 33.3% |
+| Always-present baseline | pothole | 27 | 73 | 0 | 27.0% | 100.0% | 42.5% |
 
 ## Bounding-box results
 
@@ -122,6 +129,10 @@ Python 3.12.9; Ultralytics 8.4.163; PyTorch 2.14.0+cpu. Run ID: `20261109T124519
 The mirror's labelled test split was re-split from original training images and may overlap the models' training data. The sample is also small and deliberately selected. These results therefore cannot establish performance on unseen roads or a reliable ranking of the models. `normal` means no official annotation for the target classes; the road may still contain unlabelled damage.
 
 An independent test set needs images from separate sources, reviewed class and box labels, and a held-out split that is not used for tuning.
+
+## Tuning and held-back data
+
+The scores above use settings fixed before the input-size study; no setting was chosen from these 100-image results. Input-size tuning (feedback C1, C2 and L1 in `evaluation/INPUT_SIZE_FEEDBACK.md`) uses only the original 48 images (`evaluation/history/rdd2022-48-seed20260928/sample.json`). The 52 images added with the expansion seed are held back: they are not used to choose settings, and any new default is checked on them and reported separately from the tuning images.
 
 ## Image review
 

@@ -8,6 +8,17 @@
 
 The 48-image baseline is listed in [the archived evaluation selection](history/rdd2022-48-seed20260928/sample.json).
 
+**Tuning and held-back data**  
+The input size is tuned only on these 48 images. The 52 images added to the 100-image evaluation (expansion seed `20261109`) are held back: they are not used for C1, C2 or L1. If L1 selects a new default, it is checked once on the 52 held-back images, and those results are reported separately from the tuning results. Until then, the published evaluation keeps input size 640.
+
+## Status (19 November 2026)
+
+| Feedback ID | Status |
+| --- | --- |
+| C1, T1 | Done. Result below. |
+| C2 | Pending. No results are recorded in the repository yet. |
+| L1 | Pending. Depends on C2. The default input size stays 640 until it is complete. |
+
 **Open question**  
 Will the findings hold on unseen road images outside the 48-image baseline?
 

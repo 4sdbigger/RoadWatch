@@ -6,7 +6,7 @@ from pathlib import Path
 
 from correct_rdd2022_labels import AUDIT_FIELDS, FIELDS, write_csv
 from evaluate_map import yolo_box
-from evaluation_report import percent, render
+from evaluation_report import always_positive, percent, render
 from prepare_evaluation import sha256
 from run_evaluation import publish, verify_inputs
 
@@ -70,6 +70,20 @@ class ReproducibilityTests(unittest.TestCase):
 
     def test_report_rounding_ignores_binary_float_noise(self):
         self.assertEqual(percent(.9374999999999999), "93.8%")
+
+    def test_always_positive_baseline(self):
+        m = always_positive(64, 100)
+        self.assertEqual((m["TP"], m["TN"], m["FP"], m["FN"]), (64, 0, 36, 0))
+        self.assertEqual(percent(m["precision"]), "64.0%")
+        self.assertEqual(percent(m["recall"]), "100.0%")
+        self.assertEqual(percent(m["f1"]), "78.0%")
+        self.assertIsNone(always_positive(0, 10)["f1"])
+
+    def test_report_includes_baselines(self):
+        path = Path(__file__).resolve().parents[1] / "evaluation/results.json"
+        report = render(json.loads(path.read_text(encoding="utf-8")))
+        self.assertIn("| Always-damaged baseline |", report)
+        self.assertEqual(report.count("| Always-present baseline |"), 4)
 
     def test_report_uses_evaluated_image_count(self):
         path = Path(__file__).resolve().parents[1] / "evaluation/results.json"

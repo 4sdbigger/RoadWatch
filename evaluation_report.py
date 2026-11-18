@@ -18,6 +18,19 @@ def table(headers, rows):
                      ["| " + " | ".join(map(str, row)) + " |" for row in rows])
 
 
+BASELINE = "Always-damaged baseline"
+
+
+def always_positive(positives, images):
+    """Scores for a trivial detector that marks every image as positive."""
+    precision = positives / images if images else None
+    recall = 1.0 if positives else None
+    f1 = (2 * precision * recall / (precision + recall)
+          if precision and recall else None)
+    return {"TP": positives, "TN": 0, "FP": images - positives, "FN": 0,
+            "precision": precision, "recall": recall, "f1": f1}
+
+
 def render(snapshot, review_notes=""):
     run = snapshot["run"]
     summaries = snapshot["image_level"]["models"]
@@ -41,6 +54,10 @@ def render(snapshot, review_notes=""):
         m = summary["binary"]
         rows.append([names[summary['model']], *[m[k] for k in ("TP", "TN", "FP", "FN")],
                      *[percent(m[k]) for k in ("precision", "recall", "f1")]])
+    first = summaries[0]
+    m = always_positive(first["damaged_images"], first["images"])
+    rows.append([BASELINE, *[m[k] for k in ("TP", "TN", "FP", "FN")],
+                 *[percent(m[k]) for k in ("precision", "recall", "f1")]])
     sections = ["# RoadWatch Model Comparison",
                 f"Evaluation date: {run['evaluation_date']} (Australia/Sydney).",
                 f"{model_names} were evaluated on {summaries[0]['images']} images from RDD2022. "
@@ -61,6 +78,10 @@ def render(snapshot, review_notes=""):
                 "## Image-level damage presence",
                 "An image is positive if it contains any target damage. This counts damage presence; "
                 "a true positive can still have the wrong category or box location.",
+                f"The {BASELINE.lower()} marks every image as damaged without running a model. "
+                "Its precision equals the share of damaged images, so a model must exceed it "
+                "to show that it separates damaged from undamaged roads rather than reflecting "
+                "the class balance of the sample.",
                 table(["Model", "TP", "TN", "FP", "FN", "Precision", "Recall", "F1"], rows)]
     class_rows = []
     for summary in summaries:
@@ -68,9 +89,15 @@ def render(snapshot, review_notes=""):
             m = summary["by_class"][label]
             class_rows.append([names[summary['model']], label, *[m[k] for k in ("TP", "FP", "FN")],
                                *[percent(m[k]) for k in ("precision", "recall", "f1")]])
+    for label in CLASSES:
+        c = first["by_class"][label]
+        m = always_positive(c["TP"] + c["FN"], first["images"])
+        class_rows.append(["Always-present baseline", label, *[m[k] for k in ("TP", "FP", "FN")],
+                           *[percent(m[k]) for k in ("precision", "recall", "f1")]])
     sections += ["## Image-level results by class",
                  "Each category is scored separately. Multiple boxes of one class in an image "
-                 "count as one positive case.",
+                 "count as one positive case. The always-present baseline marks every image as "
+                 "containing the class.",
                  table(["Model", "Class", "TP", "FP", "FN", "Precision", "Recall", "F1"], class_rows)]
     box_rows, ap_rows = [], []
     for summary in summaries:
@@ -133,7 +160,14 @@ def render(snapshot, review_notes=""):
                  "ranking of the models. `normal` means no official annotation for the target "
                  "classes; the road may still contain unlabelled damage.",
                  "An independent test set needs images from separate sources, reviewed class and box "
-                 "labels, and a held-out split that is not used for tuning."]
+                 "labels, and a held-out split that is not used for tuning.",
+                 "## Tuning and held-back data",
+                 "The scores above use settings fixed before the input-size study; no setting was "
+                 "chosen from these 100-image results. Input-size tuning (feedback C1, C2 and L1 in "
+                 "`evaluation/INPUT_SIZE_FEEDBACK.md`) uses only the original 48 images "
+                 "(`evaluation/history/rdd2022-48-seed20260928/sample.json`). The 52 images added "
+                 "with the expansion seed are held back: they are not used to choose settings, and "
+                 "any new default is checked on them and reported separately from the tuning images."]
     if review_notes.strip():
         sections += ["## Image review", review_notes.strip()]
     return "\n\n".join(sections) + "\n"
