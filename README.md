@@ -292,9 +292,32 @@ These check image output handling, evaluation calculations and video counting/re
 - Tracking reduces repeated counts, but a lost track can receive a new ID. Static-shot relinking is only suitable for fixed-camera sections without scene cuts.
 - The 100-image evaluation is small and may overlap with model training data. An independent, manually reviewed test set is still needed.
 
+### Differences between the demo and this submission
+
+| Area | In this repository |
+| --- | --- |
+| Model weights, videos, evaluation images | Not included in Git. Download the weights as described in Section 3 and run `prepare_evaluation.py` for the evaluation images. Supply your own video. |
+| Web interface | Runs only on `127.0.0.1` on the local computer. It is not deployed online. |
+| Video output | Saves annotated screenshots and JSON records, not an annotated video file. |
+| Track relinking | Disabled by default. `--relink-window` intervals must be checked manually for each video. |
+| Input-size study | C1 is complete. C2 and L1 are still pending, so evaluation keeps input size 640. See `evaluation/INPUT_SIZE_FEEDBACK.md`. |
+| Evaluation scores | `EVALUATION.md` shows the saved 100-image run. Re-running needs the three weights. Use the pinned versions in `requirements-evaluation.txt` to match the saved environment. |
+| Debug and mentor outputs | Files under `outputs/` and `work/` (presentation builds, missed-example reviews, the C1 script) are local working files and are not tracked. |
+
 ## 9. Project Information
 
 **Project:** RoadWatch AI  
 **Course:** COMP3110 — UNSW Sydney  
 **Group:** G02  
 **Repository:** [COMP3110 G02 GitLab](https://gitlab.cse.unsw.edu.au/coursework/comp3110/26t3/students/groups/G02)
+
+### Task ownership
+
+Based on the commit history.
+
+| Member | Main responsibilities | Key files |
+| --- | --- | --- |
+| Jiamin Ren | Image detection and output records; video tracking, counting and relinking; adding YOLO12m; mAP evaluation; reproducible evaluation pipeline and report generation; expansion from 48 to 100 images; input-size study C1; setup and usage documentation | `detect.py`, `detect_video.py`, `evaluate_map.py`, `prepare_evaluation.py`, `run_evaluation.py`, `evaluation_report.py`, `evaluation/`, `README.md` |
+| Yuxing Xie | Original RDD2022 sampling and image-level evaluation; correction against official VOC labels; box-level evaluation; local web interface; image review notes; input-size study C2 | `sample_rdd2022.py`, `rdd2022_official.py`, `correct_rdd2022_labels.py`, `evaluate_images.py`, `evaluate_boxes.py`, `web_app.py`, `web/`, `evaluation/REVIEW_NOTES.md` |
+
+`.mailmap` merges each member's two UNSW email addresses so `git shortlog -sne` shows one entry per person.
