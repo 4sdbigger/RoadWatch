@@ -36,6 +36,10 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual(len(data["models"]), 3)
         self.assertEqual(len(data["evaluation"]["image_level"]["models"]), 3)
         self.assertEqual(len(data["samples"]), 12)
+        self.assertEqual(data["baseline"]["TP"], 64)
+        self.assertEqual(data["baseline"]["FP"], 36)
+        self.assertEqual(data["baseline"]["FN"], 0)
+        self.assertAlmostEqual(data["baseline"]["f1"], 128 / 164)
 
     def test_frontend_and_sample(self):
         status, html = self.request("GET", "/")

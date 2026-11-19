@@ -126,9 +126,14 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/api/summary":
             source = ROOT / "evaluation" / "results.json"
             summary = json.loads(source.read_text(encoding="utf-8")) if source.exists() else None
+            baseline = None
+            if summary and summary.get("image_level", {}).get("models"):
+                from evaluation_report import always_positive
+                first = summary["image_level"]["models"][0]
+                baseline = always_positive(first["damaged_images"], first["images"])
             return self.respond(HTTPStatus.OK, {
                 "models": [{"name": name, "available": (ROOT / name).is_file()}
-                           for name in MODELS], "evaluation": summary,
+                           for name in MODELS], "evaluation": summary, "baseline": baseline,
                 "samples": [f"/samples/{p.name}" for p in sorted((ROOT / "australia_test").glob("*.jpg"))],
             })
         match = re.fullmatch(r"/api/jobs/([a-f0-9]{32})", route)

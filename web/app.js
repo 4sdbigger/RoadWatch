@@ -31,11 +31,14 @@ function renderSummary(data) {
   $('#sample-grid').innerHTML = data.samples.slice(0,4).map((url) => `<div class="sample-card"><img src="${safe(url)}" alt="Repository sample road image" loading="lazy"><span>Sample ${safe(url.split('/').pop())}</span></div>`).join('');
   const boxes = evaluation?.box_level?.models || {};
   const maps = evaluation?.map?.models || {};
-  $('#evaluation-table').innerHTML = models.map((m) => {
+  const modelRows = models.map((m) => {
     const box = boxes[m.model]?.overall || {};
     const map = maps[m.model] || {};
     return `<tr><td>${safe(m.model.replace('_seed0_best','').toUpperCase())}</td><td><strong>${pct(m.binary.f1)}</strong></td><td><strong>${pct(box.f1)}</strong></td><td>${pct(map.map50)}</td><td>${box.TP ?? '—'} / ${box.FP ?? '—'} / ${box.FN ?? '—'}</td></tr>`;
-  }).join('') || '<tr><td colspan="5">No saved evaluation is available.</td></tr>';
+  }).join('');
+  const baseline = data.baseline;
+  const baselineRow = baseline ? `<tr><td>Always-damaged baseline</td><td><strong>${pct(baseline.f1)}</strong></td><td>—</td><td>—</td><td>—</td></tr>` : '';
+  $('#evaluation-table').innerHTML = modelRows + baselineRow || '<tr><td colspan="5">No saved evaluation is available.</td></tr>';
 }
 
 function renderResult(report) {

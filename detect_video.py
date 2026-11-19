@@ -180,7 +180,7 @@ def main():
     parser.add_argument('--conf', type=float, default=0.25)
     parser.add_argument('--interval', type=float, default=0.5,
                         help='Debug screenshot interval in seconds; tracking uses EVERY frame.')
-    parser.add_argument('--imgsz', type=int, default=1280)
+    parser.add_argument('--imgsz', type=int, default=640)
     parser.add_argument('--iou', type=float, default=0.3)
     parser.add_argument('--device', default='cpu', help='cpu, or 0 for a supported CUDA GPU')
     parser.add_argument('--min-hits', type=int, default=3,

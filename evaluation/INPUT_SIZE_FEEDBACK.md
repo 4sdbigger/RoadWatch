@@ -17,7 +17,7 @@ The input size is tuned only on these 48 images. The 52 images added to the 100-
 | --- | --- |
 | C1, T1 | Done. Result below. |
 | C2 | Done. Results below. |
-| L1 | Pending team review. C2 supports keeping 640. |
+| L1 | Decision recorded: keep 640. Awaiting Jiamin's review in the merge request. |
 
 **Open question**  
 Will the findings hold on unseen road images outside the 48-image baseline?
@@ -54,3 +54,9 @@ These are box-level results across the four target damage classes. For potholes,
 The C1 image `Japan_012888.jpg` is outside this 48-image sample; its individual result is reported separately above. For L1, these results support keeping 640: it found more potholes and more damage boxes overall, produced fewer extra boxes, and ran faster. Jiamin and Yuxing still need to record their joint default-size decision.
 
 The reproducible script is `compare_input_sizes.py`. It checks the archived sample, annotation and model hashes, and verifies that its 640 result matches the archived evaluation. Local per-image measurements and side-by-side missed-pothole images are under `outputs/input_size_comparison/`.
+
+## L1 input-size decision
+
+**Keep 640 as the default input size.** The 48-image comparison matched 62 boxes at 640 and 47 at 1280. At 1280, missed boxes rose from 27 to 42, extra boxes rose from 6 to 18, and total inference time rose from 12.59 s to 60.78 s. The larger input did not recover any of the three potholes missed at 640. The separate C1 case also had fewer matches at 1280.
+
+The image and video commands now default to 640, matching the web interface and saved evaluation. This decision is ready for Jiamin's review in the merge request.

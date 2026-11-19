@@ -13,7 +13,7 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
 
 
 def detect_images(model_path=DEFAULT_MODEL, images_dir="test_images", output_dir=None,
-                  conf=0.25, imgsz=1280, iou=0.3, device="cpu", on_image=None):
+                  conf=0.25, imgsz=640, iou=0.3, device="cpu", on_image=None):
     """Save images and detections.json in a new run folder under output_dir.
 
     on_image receives each completed image's result dictionary.
@@ -116,7 +116,7 @@ def main(argv=None):
                         help="Parent folder for separate runs (default: outputs/<model_name>)")
     parser.add_argument("--conf", type=float, default=0.25,
                         help="Confidence threshold (default: %(default)s)")
-    parser.add_argument("--imgsz", type=int, default=1280,
+    parser.add_argument("--imgsz", type=int, default=640,
                         help="Inference image size (default: %(default)s)")
     parser.add_argument("--iou", type=float, default=0.3,
                         help="NMS IoU threshold (default: %(default)s)")

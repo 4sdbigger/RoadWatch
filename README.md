@@ -99,7 +99,7 @@ outputs/<model_name>/<run_id>/
 | `--images-dir` | `test_images` | Input image directory |
 | `--output-dir` | `outputs/<model_name>` | Parent folder; each run creates a separate subfolder |
 | `--conf` | `0.25` | Confidence threshold, greater than 0 and at most 1 |
-| `--imgsz` | `1280` | Inference image size, at least 32 |
+| `--imgsz` | `640` | Inference image size, at least 32 |
 | `--iou` | `0.3` | NMS IoU threshold, greater than 0 and at most 1 |
 | `--device` | `cpu` | CPU or a supported CUDA GPU index, such as `0` |
 
@@ -109,7 +109,7 @@ To choose a different output parent folder:
 .\.venv\Scripts\python.exe detect.py yolov8s_seed0_best.pt --images-dir australia_test --output-dir outputs/australia_640 --conf 0.25 --imgsz 640 --iou 0.7 --device cpu
 ```
 
-Image detection defaults to `imgsz=1280` and `iou=0.3`; evaluation uses `640` and `0.7`. Each run creates a unique subfolder named with a UTC timestamp and a random suffix, including when `--output-dir` is supplied. The terminal prints the full result path. Input and output parent folders must differ.
+Image detection defaults to `imgsz=640` and `iou=0.3`; evaluation uses `640` and `0.7`. The 640 default follows the [L1 input-size decision](evaluation/INPUT_SIZE_FEEDBACK.md). Each run creates a unique subfolder named with a UTC timestamp and a random suffix, including when `--output-dir` is supplied. The terminal prints the full result path. Input and output parent folders must differ.
 
 Each run contains annotated images named `<original_filename>_detected.jpg` and `detections.json`. The JSON records the model and input paths, parameters, run times, category counts, and each image's classes, confidence scores and box coordinates. Images without detections have an empty detection list. Failed or interrupted runs save completed image records with a `failed` or `interrupted` status; only a finished run has status `completed`.
 
@@ -250,7 +250,7 @@ Replace `test.mp4` with your video path. Use quotes for paths containing spaces.
 | `--model` | `yolov8s_seed0_best.pt` | Local model weights |
 | `--interval` | `0.5` | Debug screenshot interval in seconds; tracking processes every frame |
 | `--conf` | `0.25` | Detection confidence threshold |
-| `--imgsz` | `1280` | Inference image size; examples above use 640 |
+| `--imgsz` | `640` | Inference image size |
 | `--iou` | `0.3` | NMS IoU threshold; examples above use 0.7 |
 | `--device` | `cpu` | CPU or a supported CUDA GPU index |
 | `--min-hits` | `3` | Minimum observed frames before a track is counted |
