@@ -300,7 +300,7 @@ These check image output handling, evaluation calculations and video counting/re
 | Web interface | Runs only on `127.0.0.1` on the local computer. It is not deployed online. |
 | Video output | Saves annotated screenshots and JSON records, not an annotated video file. |
 | Track relinking | Disabled by default. `--relink-window` intervals must be checked manually for each video. |
-| Input-size study | C1 is complete. C2 and L1 are still pending, so evaluation keeps input size 640. See `evaluation/INPUT_SIZE_FEEDBACK.md`. |
+| Input-size study | C1 and C2 are complete. L1 records the decision to keep input size 640, pending Jiamin's review. See `evaluation/INPUT_SIZE_FEEDBACK.md`. |
 | Evaluation scores | `EVALUATION.md` shows the saved 100-image run. Re-running needs the three weights. Use the pinned versions in `requirements-evaluation.txt` to match the saved environment. |
 | Debug and mentor outputs | Files under `outputs/` and `work/` (presentation builds, missed-example reviews, the C1 script) are local working files and are not tracked. |
 

@@ -51,7 +51,7 @@ Yuxing compared YOLO12m at input sizes 640 and 1280 on the same archived 48-imag
 
 These are box-level results across the four target damage classes. For potholes, 640 matched 18 of 21 official boxes and missed 3; 1280 matched 13 and missed 8. The 1280 run recovered none of the three potholes missed at 640 and lost five pothole matches made at 640. Median CPU time per image was 0.271 s at 640 and 1.356 s at 1280.
 
-The C1 image `Japan_012888.jpg` is outside this 48-image sample; its individual result is reported separately above. For L1, these results support keeping 640: it found more potholes and more damage boxes overall, produced fewer extra boxes, and ran faster. Jiamin and Yuxing still need to record their joint default-size decision.
+The C1 image `Japan_012888.jpg` is outside this 48-image sample; its individual result is reported separately above. These results support the L1 decision to keep 640: it found more potholes and more damage boxes overall, produced fewer extra boxes, and ran faster.
 
 The reproducible script is `compare_input_sizes.py`. It checks the archived sample, annotation and model hashes, and verifies that its 640 result matches the archived evaluation. Local per-image measurements and side-by-side missed-pothole images are under `outputs/input_size_comparison/`.
 
