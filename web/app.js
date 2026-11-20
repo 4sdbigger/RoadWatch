@@ -31,11 +31,14 @@ function renderSummary(data) {
   $('#sample-grid').innerHTML = data.samples.slice(0,4).map((url) => `<div class="sample-card"><img src="${safe(url)}" alt="Repository sample road image" loading="lazy"><span>Sample ${safe(url.split('/').pop())}</span></div>`).join('');
   const boxes = evaluation?.box_level?.models || {};
   const maps = evaluation?.map?.models || {};
-  $('#evaluation-table').innerHTML = models.map((m) => {
+  const modelRows = models.map((m) => {
     const box = boxes[m.model]?.overall || {};
     const map = maps[m.model] || {};
     return `<tr><td>${safe(m.model.replace('_seed0_best','').toUpperCase())}</td><td><strong>${pct(m.binary.f1)}</strong></td><td><strong>${pct(box.f1)}</strong></td><td>${pct(map.map50)}</td><td>${box.TP ?? '—'} / ${box.FP ?? '—'} / ${box.FN ?? '—'}</td></tr>`;
-  }).join('') || '<tr><td colspan="5">No saved evaluation is available.</td></tr>';
+  }).join('');
+  const baseline = data.baseline;
+  const baselineRow = baseline ? `<tr><td>Always-damaged baseline</td><td><strong>${pct(baseline.f1)}</strong></td><td>—</td><td>—</td><td>—</td></tr>` : '';
+  $('#evaluation-table').innerHTML = modelRows + baselineRow || '<tr><td colspan="5">No saved evaluation is available.</td></tr>';
 }
 
 function renderResult(report) {
@@ -43,7 +46,7 @@ function renderResult(report) {
   const totals = Object.entries(report.counts || {}).filter(([,count]) => count).map(([name,count]) => `<span>${safe(name.replaceAll('_',' '))}: <strong>${count}</strong></span>`).join('');
   const info = kind === 'image' ? `${report.processed_images} image${report.processed_images===1?'':'s'} processed` : `${report.processed_frames} frames processed · ${report.confirmed_tracks} confirmed tracks`;
   const items = kind === 'image' ? report.results : report.events;
-  $('#result-content').innerHTML = `<h3>Analysis complete</h3><p>${safe(info)}</p><div class="result-summary">${totals || '<span>No detection above the confidence threshold</span>'}</div>${items.map((item) => `<article class="result-card"><img src="${safe(item.preview)}" alt="Annotated road detection result"><div class="result-card-body"><strong>${safe(kind==='image'?item.image:item.category.replaceAll('_',' '))}</strong><small>${kind==='image' ? `${item.detections.length} candidate detection${item.detections.length===1?'':'s'}` : `${item.confirmed?'Confirmed track':'Short unconfirmed track'} · ${Number(item.timestamp_seconds).toFixed(1)}s · ${pct(item.confidence)} confidence`}</small></div></article>`).join('')}<p>Inspect the original media before acting on these candidate detections.</p>`;
+  $('#result-content').innerHTML = `<h3>Analysis complete</h3><p>${safe(info)}</p><div class="result-summary">${totals || '<span>No detection above the confidence threshold</span>'}</div>${items.map((item) => `<article class="result-card"><img src="${safe(item.preview)}" alt="Annotated road detection result"><div class="result-card-body"><strong>${safe(kind==='image'?item.image:item.category.replaceAll('_',' '))}</strong><small>${kind==='image' ? `${item.detections.length} candidate detection${item.detections.length===1?'':'s'}` : `${item.confirmed?'Confirmed track':'Short unconfirmed track'} · ${Number(item.timestamp_seconds).toFixed(1)}s · ${pct(item.confidence)} confidence`}</small></div></article>`).join('')}`;
   $('#result-content').hidden = false;
 }
 

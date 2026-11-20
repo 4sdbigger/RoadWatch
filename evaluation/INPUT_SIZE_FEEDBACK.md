@@ -11,13 +11,13 @@ The 48-image baseline is listed in [the archived evaluation selection](history/r
 **Tuning and held-back data**  
 The input size is tuned only on these 48 images. The 52 images added to the 100-image evaluation (expansion seed `20261109`) are held back: they are not used for C1, C2 or L1. If L1 selects a new default, it is checked once on the 52 held-back images, and those results are reported separately from the tuning results. Until then, the published evaluation keeps input size 640.
 
-## Status (19 November 2026)
+## Status (20 November 2026)
 
 | Feedback ID | Status |
 | --- | --- |
 | C1, T1 | Done. Result below. |
-| C2 | Pending. No results are recorded in the repository yet. |
-| L1 | Pending. Depends on C2. The default input size stays 640 until it is complete. |
+| C2 | Done. Results below. |
+| L1 | Decision recorded: keep 640. Awaiting Jiamin's review in the merge request. |
 
 **Open question**  
 Will the findings hold on unseen road images outside the 48-image baseline?
@@ -39,3 +39,24 @@ Run by Jiamin on 17 November 2026. YOLO12m (`yolo12m_seed0_best.pt`) on `Japan_0
 For this image, a larger input size did not recover the missed box and gave fewer matches. The image is smaller than both input sizes, so 1280 only upscales it. This is one image; C2 still needs to compare both sizes on the 48-image baseline before the default is chosen.
 
 Full predictions, annotated images and the script are in `outputs/mentor/input_size_c1/` (not tracked in Git).
+
+## C2 result
+
+Yuxing compared YOLO12m at input sizes 640 and 1280 on the same archived 48-image RDD2022 baseline. The model weights, confidence 0.25, NMS IoU 0.7, maximum detections 300, CPU device, and one-to-one same-class matching at box IoU 0.5 stayed fixed. The 640 run reproduced the archived baseline.
+
+| Input size | Matched | Missed | Extra | Precision | Recall | Total inference time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 640 | 62 | 27 | 6 | 91.2% | 69.7% | 12.59 s |
+| 1280 | 47 | 42 | 18 | 72.3% | 52.8% | 60.78 s |
+
+These are box-level results across the four target damage classes. For potholes, 640 matched 18 of 21 official boxes and missed 3; 1280 matched 13 and missed 8. The 1280 run recovered none of the three potholes missed at 640 and lost five pothole matches made at 640. Median CPU time per image was 0.271 s at 640 and 1.356 s at 1280.
+
+The C1 image `Japan_012888.jpg` is outside this 48-image sample; its individual result is reported separately above. These results support the L1 decision to keep 640: it found more potholes and more damage boxes overall, produced fewer extra boxes, and ran faster.
+
+The reproducible script is `compare_input_sizes.py`. It checks the archived sample, annotation and model hashes, and verifies that its 640 result matches the archived evaluation. Local per-image measurements and side-by-side missed-pothole images are under `outputs/input_size_comparison/`.
+
+## L1 input-size decision
+
+**Keep 640 as the default input size.** The 48-image comparison matched 62 boxes at 640 and 47 at 1280. At 1280, missed boxes rose from 27 to 42, extra boxes rose from 6 to 18, and total inference time rose from 12.59 s to 60.78 s. The larger input did not recover any of the three potholes missed at 640. The separate C1 case also had fewer matches at 1280.
+
+The image and video commands now default to 640, matching the web interface and saved evaluation. This decision is ready for Jiamin's review in the merge request.
