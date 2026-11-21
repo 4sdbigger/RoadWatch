@@ -317,7 +317,7 @@ Based on the commit history.
 
 | Member | Main responsibilities | Key files |
 | --- | --- | --- |
-| Jiamin Ren | Image detection and output records; video tracking, counting and relinking; adding YOLO12m; mAP evaluation; reproducible evaluation pipeline and report generation; expansion from 48 to 100 images; input-size study C1; setup and usage documentation | `detect.py`, `detect_video.py`, `evaluate_map.py`, `prepare_evaluation.py`, `run_evaluation.py`, `evaluation_report.py`, `evaluation/`, `README.md` |
-| Yuxing Xie | Original RDD2022 sampling and image-level evaluation; correction against official VOC labels; box-level evaluation; local web interface; image review notes; input-size study C2 | `sample_rdd2022.py`, `rdd2022_official.py`, `correct_rdd2022_labels.py`, `evaluate_images.py`, `evaluate_boxes.py`, `web_app.py`, `web/`, `evaluation/REVIEW_NOTES.md` |
+| Jiamin Ren | Image detection and output records; video tracking, counting and relinking; adding YOLO12m; mAP evaluation; reproducible evaluation pipeline and report generation; expansion from 48 to 100 images; input-size study C1; review of the joint L1 input-size decision; setup and usage documentation | `detect.py`, `detect_video.py`, `evaluate_map.py`, `prepare_evaluation.py`, `run_evaluation.py`, `evaluation_report.py`, `evaluation/INPUT_SIZE_FEEDBACK.md`, `README.md` |
+| Yuxing Xie | Original RDD2022 sampling and image-level evaluation; correction against official VOC labels; box-level evaluation; local web interface and always-damaged baseline display; image review notes; input-size study C2 and the joint L1 input-size decision | `sample_rdd2022.py`, `rdd2022_official.py`, `correct_rdd2022_labels.py`, `evaluate_images.py`, `evaluate_boxes.py`, `compare_input_sizes.py`, `web_app.py`, `web/`, `evaluation/INPUT_SIZE_FEEDBACK.md`, `evaluation/REVIEW_NOTES.md` |
 
 `.mailmap` merges each member's two UNSW email addresses so `git shortlog -sne` shows one entry per person.
