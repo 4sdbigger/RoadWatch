@@ -17,7 +17,7 @@ The input size is tuned only on these 48 images. The 52 images added to the 100-
 | --- | --- |
 | C1, T1 | Done. Result below. |
 | C2 | Done. Results below. |
-| L1 | Decision recorded: keep 640. Awaiting Jiamin's review in the merge request. |
+| L1 | Done. Keep 640. Reviewed and merged by Jiamin on 20 November 2026. |
 
 **Open question**  
 Will the findings hold on unseen road images outside the 48-image baseline?
@@ -55,8 +55,17 @@ The C1 image `Japan_012888.jpg` is outside this 48-image sample; its individual 
 
 The reproducible script is `compare_input_sizes.py`. It checks the archived sample, annotation and model hashes, and verifies that its 640 result matches the archived evaluation. Local per-image measurements and side-by-side missed-pothole images are under `outputs/input_size_comparison/`.
 
+To rerun C2, restore the 48 baseline images into a separate folder, then run the comparison. Only `yolo12m_seed0_best.pt` is needed.
+
+```powershell
+.\.venv\Scripts\python.exe prepare_evaluation.py --selection evaluation/history/rdd2022-48-seed20260928/sample.json --output-dir test_images/baseline48
+.\.venv\Scripts\python.exe compare_input_sizes.py --manifest test_images/baseline48/labels.csv --annotations test_images/baseline48/official_annotations.csv
+```
+
+The manifest must list exactly the 48 baseline images, so the 100-image `test_images/labels.csv` is rejected. Box counts are deterministic; times depend on the computer. Jiamin reran the comparison on a second computer on 21 November 2026 and got the same box counts at both sizes (total time 11.26 s at 640 and 58.06 s at 1280).
+
 ## L1 input-size decision
 
 **Keep 640 as the default input size.** The 48-image comparison matched 62 boxes at 640 and 47 at 1280. At 1280, missed boxes rose from 27 to 42, extra boxes rose from 6 to 18, and total inference time rose from 12.59 s to 60.78 s. The larger input did not recover any of the three potholes missed at 640. The separate C1 case also had fewer matches at 1280.
 
-The image and video commands now default to 640, matching the web interface and saved evaluation. This decision is ready for Jiamin's review in the merge request.
+The image and video commands now default to 640, matching the web interface and saved evaluation. Jiamin reviewed this decision and merged it on 20 November 2026.
